@@ -113,6 +113,7 @@ erDiagram
   bookmarks ||--o{ quotes : "poiminnat"
   bookmarks ||--o| transcripts : "litteraatti"
   bookmarks ||--o| research : "tutkimus"
+  bookmarks ||--o| konseptit : "konsepti"
   bookmarks }o--o{ lists : "lists_json"
   quizzes ||--|{ quiz_items : "väitteet"
   quiz_items }o--o| bookmarks : "lähde"
@@ -130,6 +131,7 @@ erDiagram
     text recall "omin sanoin / kirjamuistio — vain omistaja"
     text files_json "R2/KV-avaimet"
     text research_status "pyydetty|valmis|ei-onnistu"
+    text konsepti "konsepti|lyhyt"
     int transcript_words "null ei tehty, 0 RECITATION"
   }
   quotes {
@@ -147,6 +149,12 @@ erDiagram
   research {
     text bookmark_id PK
     text text "markdown, 1–5 kuvaa"
+  }
+  konseptit {
+    text bookmark_id PK
+    text nimi
+    text ydin "yksi lause"
+    text text "markdown, 0–2 kuvaa"
   }
   quizzes {
     text id PK
@@ -178,11 +186,11 @@ vain migraatioista (`migrations/`); odotettu lista on `src/asennus.ts`:ssä.
 | Reitti | Mitä | Auth |
 |---|---|---|
 | `GET /` | Hylly ja kaikki tallennukset | eväste |
-| `/lue/<id>` · `/litteraatti/<id>` · `/kirja/<id>` · `/tutkimus/<id>` · `/pistokoe/<id>` · `/poiminnat` · `/viikko` | Lukunäkymä, soitin, kirjamuistio, tutkimus, koe, poiminnat, viikkokooste | eväste |
+| `/lue/<id>` · `/litteraatti/<id>` · `/kirja/<id>` · `/tutkimus/<id>` · `/konseptit` · `/konsepti/<id>` · `/pistokoe/<id>` · `/poiminnat` · `/viikko` | Lukunäkymä, soitin, kirjamuistio, tutkimus, konseptit, koe, poiminnat, viikkokooste | eväste |
 | `GET/POST /api/add` · `POST /api/upload` | Tallennus pikakomennosta (linkki / tiedostot) | `CAPTURE_TOKEN` |
 | `POST /api/update` · `/api/enrich` · `/api/import` · `GET /api/export` · `/api/lists` · `/api/stats` | Rikastus, migraatio, varmuuskopio | `CAPTURE_TOKEN` |
-| `/api/transcript` · `/api/research` · `/api/quiz` · `/api/quotes` | Rutiinien kirjoitukset | `CAPTURE_TOKEN` |
-| `/mcp` | MCP-työkalut (24) | OAuth tai `MCP_TOKEN` |
+| `/api/transcript` · `/api/research` · `/api/konsepti` · `/api/bookmark/<id>/files` · `/api/quiz` · `/api/quotes` | Rutiinien kirjoitukset | `CAPTURE_TOKEN` tai `ROUTINE_TOKEN` |
+| `/mcp` | MCP-työkalut (26) | OAuth tai `MCP_TOKEN` |
 | `/authorize` · `/token` · `/register` · `/callback` · `/login` · `/callback/ui` | OAuth | — |
 | `/asennus` · `/asennus.json` | Asennuksen itsetarkistus | julkinen suppea / eväste tai `CAPTURE_TOKEN` laaja |
 | `/file/<avain>` | Tallennettu tiedosto (HTML ja SVG eristettynä) | eväste tai bearer |
@@ -203,7 +211,7 @@ päivässä) on näistä kaukana.
 |---|---|
 | **Yksi käyttäjä per asennus** | Ei käyttäjätauluja eikä tietovuotoja käyttäjien välillä. Jokainen ajaa omaa kopiotaan omalla tilillään, data on hänen. |
 | **Worker ei kutsu kielimallia** | 10 ms CPU-raja ja nolla kustannusta. Tekoälytyö tehdään rutiineissa, jotka voi vaihtaa, keskeyttää tai ajaa käsin. |
-| **Rutiinit REST:llä, ei MCP:llä** | Ajastettu istunto ei saa MCP-yhteyksiä (todettu 16.9.2026). REST toimii kaikkialla curlilla. |
+| **Rutiinit REST:llä, ei MCP:llä** | Ajastettu istunto ei saanut MCP-yhteyksiä (todettu 16.9.2026). Nykyään rutiinille voi liittää liittimiä (Gmail toimii, mitattu 11.11.2026), mutta REST on silti valinta: se toimii jokaisessa asennuksessa curlilla ilman liitintä, ja rutiinin oikeudet rajataan `ROUTINE_TOKEN`illa. |
 | **Logiikka repossa, kehote ohut** | `routines/*.md` ja `skills/` ovat versionhallinnassa ja muuttuvat koodin mukana; claude.ai:n kehote on viiden rivin käynnistin. |
 | **Ei tageja, vähän listoja** | Edellisessä työkalussa 300 tagia, joista 241 kertakäyttöisiä. Listat ovat aiheita, joita rutiini ei saa lisätä. |
 | **`url` viimeisenä parametrina** | Pikakomento liittää osoitteen sellaisenaan; `&`-merkkiset osoitteet eivät katkea eikä koodausta tarvita. |

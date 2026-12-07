@@ -22,6 +22,7 @@ Esimerkkien `https://<osoitteesi>` on oman asennuksesi osoite, esim.
 - [Poiminnat](#poiminnat--lainauskokoelma-ja-mitä-jäi-mieleen)
 - [Omin sanoin ja kirjamuistio](#omin-sanoin--oppimiskerros)
 - [Tutkimus](#tutkimus--jaa-numerolla-4-20102026)
+- [Konseptit](#konseptit--x-ja-some-avattuina-kuvineen-7122026)
 - [Pistokoe](#pistokoe-20102026)
 - [Viikko mediassa](#viikko-mediassa-22102026)
 - [Kysy Claudelta](#kysy-claudelta-27102026)
@@ -69,6 +70,7 @@ suunnasta (viidestä luonnoksesta *Hylly*):
 - **Kesken** — `progress:kesken`; kirjat kirjanselkinä, muut tiiliinä
 - **Kuuntele ja katso** — litteroidut (`has:transcript`), tiili avaa soittimen
 - **Tutkimukset** — kolme uusinta yhden rivin otsikkoina, loput *Näytä kaikki* -napin takana (20.10.2026)
+- **Konseptit** — uusimmat konseptikortit pystykuvina, *kaikki* vie osioon `/konseptit` (7.12.2026)
 - **Perehdy** (`rating:0`), **Helmet** (`rating:3`)
 - **Luettavaa** — uusimmat artikkelit tiivistelmineen; rivi avaa kortin alapaneeliin (arvio, tila, tutkimus, poiminta, Lue ja korosta), josta pääsee takaisin hyllylle sulkemalla — ei rullaamista listaan eikä suoraan lähteeseen (21.10.2026)
 
@@ -355,6 +357,43 @@ jaetaan PDF eikä linkkiä.
 linkin (`POST /ui/add`) arviolla Perehdy, joten suositus odottaa
 Perehdy-hyllyssä. Jos linkki on jo pinossa, nappi sanoo sen.
 
+## Konseptit — X ja some avattuina kuvineen (7.12.2026)
+
+<p align="center"><img src="kuvat/konseptit.png" width="280" alt="Konseptit-osio: konseptikortit kuvineen ja lyhyet some-jutut"> <img src="kuvat/konsepti.png" width="280" alt="Yksi konsepti: alkuperäiset kuvat galleriana ja kortti"></p>
+
+X:stä tallennetaan paljon infograafeja, korttisarjoja ja kehikoita. Ne saavat
+oman osionsa `/konseptit` (hehkulamppu otsikkopalkissa ja Hyllyn rivi
+*Konseptit*). Jokaisesta X- ja some-tallennuksesta tehdään automaattisesti
+toinen kahdesta:
+
+- **Konsepti** — kehikko, malli tai menetelmä, jota voi käyttää muuhunkin:
+  *Mistä on kyse*, *Konsepti* (ja tarvittaessa oma kaavio), *Ydinkohdat*,
+  *Kokeile*, *Luotettavuus*, *Liittyy*. Ruudukossa kansikuvana alkuperäinen
+  infograafi.
+- **Lyhyesti** — muu some-juttu (uutinen, video, vitsi) parilla lauseella.
+
+**Alkuperäiset kuvat tallennetaan** (`skills/lukupino-konsepti/kuvat.py` hakee
+X-julkaisun ja lainatun julkaisun kuvat julkisesta rajapinnasta) ja näkyvät
+konseptisivulla pyyhkäistävänä galleriana; napautus avaa kuvan koko koossa.
+Kuvien tekstejä ei käännetä. Kuvat näkyvät myös tallennuksen kortilla, ja
+ne säilyvät, vaikka julkaisu poistettaisiin.
+
+Konseptisivulla voi antaa arvion, kysyä Claudelta ja valita tekstistä
+poiminnan kuten tutkimuksessa. Ruudukkoa voi suodattaa listoittain.
+
+Kortit kirjoittaa aamurutiinin **jono G** (enintään 10 per ajo, uusimmat
+ensin) tai Claude pyynnöstä *"tee konseptit"*. Tyhjistä tallennuksista
+(*Sisältö puuttuu*) ei tehdä mitään.
+
+Rajapinta (bearer):
+
+- `POST /api/konsepti` `{id, tyyppi: "konsepti"|"lyhyt", nimi, ydin, text}`
+  tallentaa tai korvaa · `{id, poista: true}` poistaa kortin (tallennus jää) ·
+  `GET /api/konsepti/<id>`
+- `POST /api/bookmark/<id>/files` (multipart, kenttä `file`, valinnaisesti
+  `name`) liittää kuvia olemassa olevaan tallennukseen; saman niminen ohitetaan
+- Haussa `konsepti:any|konsepti|lyhyt` (`-konsepti:any` = jono)
+
 ## Pistokoe (20.10.2026)
 
 <p align="center"><img src="kuvat/pistokoe.png" width="280" alt="Pistokoe: vastaus, perustelu ja lähde"></p>
@@ -486,6 +525,10 @@ Lisätty 17.10.2026 (omia, ei Karakeepissa):
 - `get-research` · `request-research` · `save-research` (20.10.2026) —
   tutkimus: lue valmis, pyydä tai peru (`force` uusii valmiin), tallenna
   markdown tai `failedReason`. Haussa `research:pyydetty|valmis|any`.
+
+- `get-concept` · `save-concept` (7.12.2026) — Konseptit-kortti: lue tai
+  tallenna (`kind` konsepti tai lyhyt, `name`, `core`, `text`;
+  `skills/lukupino-konsepti`). Haussa `konsepti:any|konsepti|lyhyt`.
 
 - `list-quizzes` · `get-quiz` · `create-quiz` · `save-quiz-feedback`
   (21.10.2026) — pistokoe ja lähtötasotesti: listaa tuloksineen, lue koe

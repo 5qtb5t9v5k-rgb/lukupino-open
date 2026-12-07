@@ -97,7 +97,7 @@ async function main() {
 		throw new Error(`Paikallisessa kannassa on jo ${ennen.total} tallennusta. Aja uudelleen lipulla --tyhjenna, jos ne saa poistaa (vain paikallinen kanta).`);
 	}
 	console.log("Tyhjennetään paikallinen kanta…");
-	sql(["DELETE FROM quiz_items;", "DELETE FROM quizzes;", "DELETE FROM quotes;", "DELETE FROM research;", "DELETE FROM transcripts;", "DELETE FROM bookmarks;", "DELETE FROM lists;"]);
+	sql(["DELETE FROM quiz_items;", "DELETE FROM quizzes;", "DELETE FROM quotes;", "DELETE FROM konseptit;", "DELETE FROM research;", "DELETE FROM transcripts;", "DELETE FROM bookmarks;", "DELETE FROM lists;"]);
 
 	// 1. Tallennukset ja listat. /api/import säilyttää annetun tallennusajan.
 	const ajat = new Map(demo.tallennukset.map((t) => [t.avain, aika(t.tallennettu, nyt)]));
@@ -206,6 +206,32 @@ async function main() {
 		vastatut.push([i + 1, v.vastaus.klo]);
 	}
 	console.log(`  pistokoe ${koe.id}: ${koe.n} väitettä, ${vastatut.length} vastattu`);
+
+	// 6b. Konseptit (7.12.2026): kuvitteelliset X-tallennukset, niiden kuvat
+	//     (konseptit/*.svg) ja kortit. Kuvat liitetään kuten kuvat.py tekee.
+	const ko = JSON.parse(readFileSync(path.join(KANSIO, "konseptit.json"), "utf8")).tallennukset;
+	const koImp = await api("/api/import", {
+		method: "POST",
+		body: { bookmarks: ko.map((t) => ({ url: t.url, title: t.otsikko, summary: t.tiivistelma, saved_at: aika(t.tallennettu, nyt), status: "noudettu", rating: t.arvio ?? undefined, lists: t.listat })) },
+	});
+	if (koImp.created !== ko.length) throw new Error("Konseptien tuonti epäonnistui: " + JSON.stringify(koImp));
+	const koVienti = await api("/api/export");
+	for (const t of ko) {
+		const bid = koVienti.bookmarks.find((x) => x.url === new URL(t.url).toString()).id;
+		await api("/api/update", { method: "POST", body: { updates: [{ id: bid, media: "some" }] } });
+		if (t.kuvat?.length) {
+			const fd = new FormData();
+			for (const k of t.kuvat) {
+				fd.append("file", new Blob([readFileSync(path.join(KANSIO, "konseptit", k))], { type: "image/svg+xml" }), k);
+				fd.append("name", k);
+			}
+			const r = await fetch(`${OSOITE}/api/bookmark/${bid}/files`, { method: "POST", headers: { Authorization: `Bearer ${vars.CAPTURE_TOKEN}`, "User-Agent": "lukupino-agent/1.0" }, body: fd });
+			if (!r.ok) throw new Error(`Kuvien liittäminen epäonnistui (${t.avain}): ${await r.text()}`);
+		}
+		const k = t.konsepti;
+		await api("/api/konsepti", { method: "POST", body: { id: bid, tyyppi: k.tyyppi, nimi: k.nimi, ydin: k.ydin, text: rivit(k.teksti) } });
+		console.log(`  ${k.tyyppi} ${t.avain}: ${t.kuvat?.length ?? 0} kuvaa`);
+	}
 
 	// 7. Ajat kohdeviikolle. Rajapinta merkitsi kaiken luoduksi nyt.
 	const lauseet = [];

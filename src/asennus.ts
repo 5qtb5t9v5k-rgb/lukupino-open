@@ -37,6 +37,7 @@ export const MIGRAATIOT = [
 	"0012_research.sql",
 	"0013_pistokoe.sql",
 	"0014_pistokoe_alueet.sql",
+	"0015_konseptit.sql",
 ];
 
 type Avain = keyof Env & string;

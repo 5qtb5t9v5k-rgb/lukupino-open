@@ -13,7 +13,7 @@ import { ICON_LINKS, ICON_SVG } from "./icon";
 
 /** Mermaid-kaaviot: ladataan vain tarvittaessa, värit luetaan .kuva-elementin
  *  --k-*-muuttujista, jotta kaavio noudattaa sivun paletti- ja tummaa teemaa. */
-const KAAVIOT_JS = `function kaaviot(){const el=document.querySelector('.kuva');if(!document.querySelector('pre.mermaid')||!el)return;
+export const KAAVIOT_JS = `function kaaviot(){const el=document.querySelector('.kuva');if(!document.querySelector('pre.mermaid')||!el)return;
 const go=()=>{const cs=getComputedStyle(el),v=k=>cs.getPropertyValue('--k-'+k).trim();const fg=v('fg'),mut=v('mut'),line=v('line'),bg=v('bg'),soft=v('soft'),acc=v('acc');
 const tv={background:bg,mainBkg:soft,primaryColor:soft,primaryBorderColor:line,primaryTextColor:fg,secondaryColor:bg,secondaryBorderColor:line,secondaryTextColor:fg,tertiaryColor:bg,tertiaryBorderColor:line,tertiaryTextColor:fg,lineColor:mut,textColor:fg,titleColor:fg,nodeBorder:line,clusterBkg:bg,edgeLabelBackground:bg,fontSize:'15px'};
 for(let i=0;i<12;i++){tv['cScale'+i]=soft;tv['cScaleLabel'+i]=fg;tv['cScaleInv'+i]=acc;tv['cScalePeer'+i]=line}

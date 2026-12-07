@@ -1,0 +1,137 @@
+{
+  "huom": "Kuvitteellinen demoaineisto Konseptit-osion kuvakaappauksiin. X-osoitteet ja tili @demo_oppiminen ovat keksittyjä; kuvat (konseptit/*.svg) on piirretty demoa varten.",
+  "tallennukset": [
+    {
+      "avain": "feynman",
+      "url": "https://x.com/demo_oppiminen/status/1000000000000000001",
+      "otsikko": "Oppimisen kortit (@demo_oppiminen) on X",
+      "tiivistelma": "Kaksi korttia Feynmanin tekniikasta: valitse aihe, selitä se lapselle, etsi kohdat joissa selitys takkuaa ja yksinkertaista vertaukseksi.",
+      "listat": ["Oppiminen"],
+      "arvio": 3,
+      "tallennettu": { "viikko": 0, "pv": 2, "klo": "21:14" },
+      "kuvat": ["feynman-1.svg", "feynman-2.svg"],
+      "konsepti": {
+        "tyyppi": "konsepti",
+        "nimi": "Feynmanin tekniikka: opit kun selität",
+        "ydin": "Selitä asia niin yksinkertaisesti, että lapsi ymmärtää; kohdat, joissa selitys takkuaa, ovat juuri ne, joita et vielä osaa.",
+        "teksti": [
+          "## Mistä on kyse",
+          "Kahden kortin sarja tiivistää fyysikko Richard Feynmanin nimeä kantavan opiskelutavan neljäksi vaiheeksi. Kohderyhmä on kuka tahansa, joka lukee paljon mutta ei muista lukemaansa.",
+          "",
+          "## Konsepti",
+          "Ymmärrys näkyy vasta, kun asian joutuu selittämään omin sanoin. Ammattisanat piilottavat aukot, joten selitys kirjoitetaan kuin 12-vuotiaalle. Takkuava kohta kertoo, mihin lähteessä pitää palata.",
+          "",
+          "```mermaid **Kuva 1.** Tekniikka on silmukka: aukko vie takaisin lähteeseen, kunnes selitys kulkee.",
+          "flowchart TD",
+          "    A[Valitse aihe] --> B[Selitä lapselle]",
+          "    B --> C{Takkuaako?}",
+          "    C -->|kyllä| D[Palaa lähteeseen]",
+          "    D --> B",
+          "    C -->|ei| E[Yksinkertaista vertaukseksi]",
+          "```",
+          "",
+          "## Ydinkohdat",
+          "1. **Yksi käsite kerrallaan.** Koko kirjan selittäminen kerralla ei paljasta aukkoja.",
+          "2. **Ei ammattisanoja.** Jos tarvitset termin, selitä sekin.",
+          "3. **Takkuaminen on tieto.** Se näyttää, mitä et vielä ymmärrä.",
+          "4. **Vertaus on testi.** Jos osaat keksiä toimivan vertauksen, ymmärrät rakenteen.",
+          "",
+          "## Kokeile",
+          "Valitse tämän viikon tallennuksistasi yksi käsite ja kirjoita siitä viiden lauseen selitys poimintoihin. Merkitse kohta, jossa jouduit katsomaan lähdettä.",
+          "",
+          "## Luotettavuus",
+          "Tunnettu opiskelutekniikka; nimi on myöhempi tiivistys Feynmanin tavasta opettaa, ei hänen itse kirjoittamansa menetelmä.",
+          "",
+          "## Liittyy",
+          "- *Hermann Ebbinghaus ja unohtamiskäyrä*: selittäminen on muistista hakua, ja haku hidastaa unohtamista."
+        ]
+      }
+    },
+    {
+      "avain": "kertausvali",
+      "url": "https://x.com/demo_oppiminen/status/1000000000000000002",
+      "otsikko": "Oppimisen kortit (@demo_oppiminen) on X",
+      "tiivistelma": "Kortti kertausväleistä 1, 3, 7 ja 21 päivää: kertaa juuri ennen kuin unohdat, ja kysy itseltäsi lukemisen sijaan.",
+      "listat": ["Oppiminen"],
+      "tallennettu": { "viikko": 0, "pv": 3, "klo": "07:40" },
+      "kuvat": ["kertaus-1.svg"],
+      "konsepti": {
+        "tyyppi": "konsepti",
+        "nimi": "Kertaus 1–3–7–21",
+        "ydin": "Neljä kertausta kasvavin välein kuukauden aikana riittää, kun kertaus on itsensä testaamista eikä uudelleenlukua.",
+        "teksti": [
+          "## Mistä on kyse",
+          "Yhden kortin muistisääntö hajautetulle kertaukselle: kertaa päivän, kolmen päivän, viikon ja kolmen viikon päästä.",
+          "",
+          "## Konsepti",
+          "Muisti vahvistuu, kun asia haetaan juuri ennen kuin se unohtuu. Siksi välit pitenevät: jokainen onnistunut haku hidastaa seuraavaa unohtamista.",
+          "",
+          "## Ydinkohdat",
+          "1. **Välit pitenevät.** 1, 3, 7 ja 21 päivää on helppo muistaa, tarkat luvut eivät ole pyhiä.",
+          "2. **Haku, ei luku.** Kysy itseltäsi ennen kuin katsot vastausta.",
+          "",
+          "## Kokeile",
+          "Laita kalenteriin kolme lyhyttä muistutusta tämän viikon parhaasta jutusta: huomenna, perjantaina ja kolmen viikon päästä.",
+          "",
+          "## Luotettavuus",
+          "Hajautettu kertaus on hyvin tutkittu ilmiö; tämä välisarja on kortin tekijän peukalosääntö."
+        ]
+      }
+    },
+    {
+      "avain": "lukupiiri",
+      "url": "https://x.com/demo_oppiminen/status/1000000000000000003",
+      "otsikko": "Oppimisen kortit (@demo_oppiminen) on X",
+      "tiivistelma": "Ketju kolmen kysymyksen lukupiiristä: mikä yllätti, mitä teet toisin, kenelle kerrot.",
+      "listat": ["Ajattelu"],
+      "tallennettu": { "viikko": 0, "pv": 4, "klo": "19:05" },
+      "konsepti": {
+        "tyyppi": "konsepti",
+        "nimi": "Kolmen kysymyksen lukupiiri",
+        "ydin": "Lukupiiri pysyy hengissä, kun jokainen vastaa samoihin kolmeen kysymykseen: mikä yllätti, mitä teet toisin ja kenelle kerrot.",
+        "teksti": [
+          "## Mistä on kyse",
+          "Ketju ehdottaa lukupiiriin kiinteää rakennetta, jotta keskustelu ei jää juonen kertaamiseen.",
+          "",
+          "## Konsepti",
+          "Kolme kysymystä siirtävät huomion sisällöstä lukijaan: yllätys näyttää uuden, teko vie käytäntöön ja kertominen vahvistaa muistia.",
+          "",
+          "## Kokeile",
+          "Vastaa kolmeen kysymykseen tämän viikon kirjasta omin sanoin -kenttään."
+        ]
+      }
+    },
+    {
+      "avain": "aanikirjat",
+      "url": "https://x.com/demo_uutiset/status/1000000000000000004",
+      "otsikko": "Demo-uutiset (@demo_uutiset) on X",
+      "tiivistelma": "Uutisnosto: kirjastojen äänikirjalainat kasvoivat syksyllä nopeammin kuin painettujen kirjojen.",
+      "listat": ["Luettavaa"],
+      "tallennettu": { "viikko": 0, "pv": 4, "klo": "08:20" },
+      "konsepti": {
+        "tyyppi": "lyhyt",
+        "nimi": "Äänikirjalainat kasvoivat kirjastoissa",
+        "ydin": "Uutisnoston mukaan kirjastojen äänikirjalainat kasvoivat syksyllä nopeammin kuin painettujen kirjojen.",
+        "teksti": [
+          "Lyhyt uutisnosto kirjastojen lainatilastoista. Kiinnostaa, koska kuuntelu näkyy myös omassa pinossa yhä useammin. **Huom:** julkaisussa ei ole linkkiä tilastoon."
+        ]
+      }
+    },
+    {
+      "avain": "lukulasit",
+      "url": "https://x.com/demo_video/status/1000000000000000005",
+      "otsikko": "Demo-video (@demo_video) on X",
+      "tiivistelma": "30 sekunnin sketsi lukijasta, joka etsii lukulaseja, jotka ovat hänen päässään.",
+      "listat": ["Luettavaa"],
+      "tallennettu": { "viikko": 0, "pv": 5, "klo": "22:02" },
+      "konsepti": {
+        "tyyppi": "lyhyt",
+        "nimi": "Lukulasit hukassa",
+        "ydin": "Puolen minuutin sketsi lukijasta, joka etsii lukulasejaan koko asunnosta ne päässään.",
+        "teksti": [
+          "Kevyt sketsivideo, jonka loppu on arvattavissa mutta toimii silti. Ei opetusta, pelkkä hymy."
+        ]
+      }
+    }
+  ]
+}

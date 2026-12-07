@@ -105,6 +105,8 @@ export interface Bookmark {
 	transcript_words: number | null;
 	/** Tutkimuksen tila (research.ts): pyydetty, valmis tai ei-onnistu. */
 	research_status: string | null;
+	/** Konseptiosion tyyppi (konseptit.ts): konsepti, lyhyt tai NULL. */
+	konsepti: string | null;
 	lists: string[];
 }
 
@@ -210,6 +212,7 @@ function rowToBookmark(r: Record<string, unknown>): Bookmark {
 		rating: parseRating(r.rating),
 		transcript_words: (r.transcript_words as number) ?? null,
 		research_status: (r.research_status as string) ?? null,
+		konsepti: (r.konsepti as string) ?? null,
 		media: parseMedia(r.media) ?? mediaFor(String(r.url ?? ""), r.file_type as string | null),
 		progress: parseProgress(r.progress),
 		lists,
@@ -495,6 +498,11 @@ function parseQuery(q: string): { terms: string[]; where: string; binds: unknown
 					// research:pyydetty (rutiinin jono) · research:valmis · research:any
 					if (val === "any") conds.push(neg ? "b.research_status IS NULL" : "b.research_status IS NOT NULL");
 					else if (["pyydetty", "valmis", "ei-onnistu"].includes(val)) conds.push(neg ? "(b.research_status IS NULL OR b.research_status != ?)" : "b.research_status = ?"), binds.push(val);
+					break;
+				case "konsepti":
+					// konsepti:any (osiossa) · konsepti:konsepti · konsepti:lyhyt · -konsepti:any (jono)
+					if (val === "any") conds.push(neg ? "b.konsepti IS NULL" : "b.konsepti IS NOT NULL");
+					else if (["konsepti", "lyhyt"].includes(val)) conds.push(neg ? "(b.konsepti IS NULL OR b.konsepti != ?)" : "b.konsepti = ?"), binds.push(val);
 					break;
 				case "is":
 					if (val === "inlist") conds.push(neg ? "b.lists_json = '[]'" : "b.lists_json <> '[]'");

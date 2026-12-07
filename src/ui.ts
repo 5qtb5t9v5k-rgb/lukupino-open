@@ -19,6 +19,8 @@ import { bookPage } from "./kirja";
 import { researchPage, researchSharePage } from "./tutkimus";
 import { getResearch, renderMarkdown, requestResearch, stripPersonal } from "./research";
 import { answerItem, listQuizzes, quizForUi, quizPage } from "./pistokoe";
+import { getKonsepti, listKonseptit, parseTyyppi } from "./konseptit";
+import { konseptiPage, konseptitPage } from "./konseptisivut";
 
 export const ui = new Hono<{ Bindings: Env }>();
 
@@ -192,6 +194,38 @@ ui.get("/ui/research/:id", async (c) => {
 		html: r?.text ? renderMarkdown(r.text) : null,
 		note: r?.note ?? null,
 		created_at: r?.created_at ?? null,
+		quotes: q.results,
+	});
+});
+// Konseptit (7.12.2026): X- ja some-tallennukset avattuina kuvineen. Ks.
+// konseptit.ts ja konseptisivut.ts. Kortin teksti on mallin kirjoittamaa
+// kuten tutkimus, joten sama CSP. Ruudukko näyttää myös tallennuksen oman
+// kansikuvan, joka voi olla toisella palvelimella, joten siellä img-src
+// sallii https:n; sivulla ei ole mallin kirjoittamaa HTML:ää.
+const KONSEPTIT_CSP = TUTKIMUS_CSP.replace("img-src 'self' data:", "img-src 'self' data: https:");
+for (const p of ["/konseptit", "/konsepti/*"]) {
+	ui.use(p, async (c, next) => {
+		const login = await readSession(c.req.raw, c.env.COOKIE_ENCRYPTION_KEY);
+		if (!login) return c.html(LOGIN_PAGE);
+		await next();
+	});
+}
+ui.get("/konseptit", (c) => c.html(KONSEPTIT_PAGE, 200, { "Content-Security-Policy": KONSEPTIT_CSP }));
+ui.get("/konsepti/:id", (c) => c.html(KONSEPTI_PAGE, 200, { "Content-Security-Policy": TUTKIMUS_CSP }));
+ui.get("/ui/konseptit", async (c) =>
+	c.json({ konseptit: await listKonseptit(c.env.DB, { tyyppi: parseTyyppi(c.req.query("tyyppi")), limit: Number(c.req.query("limit") ?? 200) }) }),
+);
+ui.get("/ui/konsepti/:id", async (c) => {
+	const id = c.req.param("id");
+	const b = await new Db(c.env.DB).get(id);
+	if (!b) return c.json({ error: "not found" }, 404);
+	const k = await getKonsepti(c.env.DB, id);
+	const q = await c.env.DB.prepare("SELECT id, text, kind, who, at FROM quotes WHERE bookmark_id = ? ORDER BY created_at").bind(id).all();
+	return c.json({
+		bookmark: { id: b.id, title: b.title, url: b.url, summary: b.summary, rating: b.rating, lists: b.lists, saved_at: b.saved_at, media: b.media, research_status: b.research_status, transcript_words: b.transcript_words, konsepti: b.konsepti },
+		konsepti: k ? { tyyppi: k.tyyppi, nimi: k.nimi, ydin: k.ydin, created_at: k.created_at, updated_at: k.updated_at } : null,
+		kuvat: b.files.filter((f) => f.type.startsWith("image/")).map((f) => ({ key: f.key, name: f.name })),
+		html: k ? renderMarkdown(k.text) : null,
 		quotes: q.results,
 	});
 });
@@ -612,6 +646,12 @@ body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
 .tile .play{position:absolute;right:8px;bottom:8px;width:28px;height:28px;border-radius:14px;background:#fbfaf7;color:#1d2b24;display:flex;align-items:center;justify-content:center}
 .tile .tt{font-size:14px;font-weight:500;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .shelf .list{padding:0 14px;display:flex;flex-direction:column}
+.shelf .sh span a{color:var(--acc);text-decoration:none}
+.ktile{flex:0 0 auto;width:128px;text-decoration:none;color:var(--fg);display:flex;flex-direction:column;gap:6px;scroll-snap-align:start}
+.ktile .kth{display:block;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.ktile img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.ktile em{display:flex;height:100%;align-items:flex-end;padding:10px;box-sizing:border-box;font-style:normal;font-family:'DM Serif Display',Georgia,serif;font-size:16px;line-height:1.15;overflow-wrap:anywhere}
+.ktile .tt{font-size:13.5px;font-weight:500;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .rrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg);font-size:15px}
 .rrow em{font-style:normal;color:var(--mut);font-size:12px;white-space:nowrap}
 .tw,.sw{flex:0 0 auto;display:flex;flex-direction:column;gap:2px;scroll-snap-align:start}
@@ -675,6 +715,7 @@ const APP_PAGE = `<!doctype html><html lang="fi"><head><meta charset="utf-8">${I
   <a class="brand" href="/">Lukupino</a>
   <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.3-4.3"></path></svg><input id="q" type="search" placeholder="Hae" autocomplete="off"></div>
   <a class="btn" href="/poiminnat" title="Poiminnat — lainaukset ja mitä jäi mieleen" style="text-decoration:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 6C6.5 6.6 4.5 9 4.5 12.3V18h5.6v-5.6H7.3c.1-2 1.2-3.4 3.1-4zM19 6c-3 .6-5 3-5 6.3V18h5.6v-5.6h-2.8c.1-2 1.2-3.4 3.1-4z"></path></svg><span>Poiminnat</span></a>
+  <a class="ico" href="/konseptit" title="Konseptit — X:n kehikot ja ajatusmallit avattuina" aria-label="Konseptit"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.4 1.1 2.2h5c0-.8.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"></path></svg></a>
   <a class="ico" href="/pistokoe" title="Pistokoe — mitä jäi mieleen" aria-label="Pistokoe"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M8.5 12.2l2.4 2.4 4.6-5"></path></svg></a>
   <button class="btn" id="addbtn" onclick="toggleAdd()" title="Lisää linkki"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg><span>Lisää</span></button>
   <a class="ico" href="/logout" title="Kirjaudu ulos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"></path><path d="M15 16l4-4-4-4M19 12H9"></path></svg></a>
@@ -714,6 +755,7 @@ const FI=['tammi','helmi','maalis','huhti','touko','kesä','heinä','elo','syys'
 function month(iso){const d=new Date(iso);return FI[d.getMonth()]+'kuu '+d.getFullYear()}
 const BOOK='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7"></path></svg>';
 const TUTKI='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.3-4.3M8.5 11h5M11 8.5v5"></path></svg>';
+const IDEA='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.4 1.1 2.2h5c0-.8.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"></path></svg>';
 const LIT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"></path></svg>';
 const STAR='<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9z"></path></svg>';
 const CHEV='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>';
@@ -881,14 +923,17 @@ function paivitaK(){if(!kId)return;const b=state.items.find(x=>x.id===kId);if(!b
 function suljeK(){$('#ks').hidden=true;kId=null;document.body.style.overflow=''}
 async function haeQ(q,limit,sort){const u=new URL('/ui/search',location);u.searchParams.set('q',q);u.searchParams.set('limit',String(limit));if(sort)u.searchParams.set('sort',sort);
  const r=await fetch(u);return r.ok?(await r.json()).bookmarks:[]}
+// Konseptit-hylly (7.12.2026): uusimmat konseptikortit pystykuvina, kuten infograafit.
+function ktile(k){return '<a class="ktile" href="/konsepti/'+esc(k.id)+'"><span class="kth">'+(k.kansi?'<img src="'+esc(k.kansi)+'" loading="lazy" alt="">':'<em>'+esc(k.nimi)+'</em>')+'</span><span class="tt">'+esc(k.nimi)+'</span></a>'}
 function shelf(title,count,body,cls){return body?'<section class="shelf"><div class="sh"><h2>'+title+'</h2>'+(count?'<span>'+count+'</span>':'')+'</div><div class="'+(cls||'row')+'">'+body+'</div></section>':''}
 async function loadHylly(){const hy=$('#hylly'),allh=$('#allh');if(query()!==''){hy.innerHTML='';hy.hidden=true;allh.hidden=true;return}
  hy.hidden=false;allh.hidden=false;
- const [kes,kuu,per,hel,lue,tut,pk,pu]=await Promise.all([haeQ('progress:kesken',20),haeQ('has:transcript',12,'desc'),haeQ('rating:0',12,'desc'),haeQ('rating:3',12,'desc'),haeQ('media:artikkeli has:summary',5,'desc'),haeQ('research:any',50,'desc'),fetch('/ui/quiz?limit=1').then(r=>r.ok?r.json():{quizzes:[]}).catch(()=>({quizzes:[]})),fetch('/ui/purku').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+ const [kes,kuu,per,hel,lue,tut,pk,pu,ko]=await Promise.all([haeQ('progress:kesken',20),haeQ('has:transcript',12,'desc'),haeQ('rating:0',12,'desc'),haeQ('rating:3',12,'desc'),haeQ('media:artikkeli has:summary',5,'desc'),haeQ('research:any',50,'desc'),fetch('/ui/quiz?limit=1').then(r=>r.ok?r.json():{quizzes:[]}).catch(()=>({quizzes:[]})),fetch('/ui/purku').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('/ui/konseptit?tyyppi=konsepti&limit=12').then(r=>r.ok?r.json():{konseptit:[]}).catch(()=>({konseptit:[]}))]);
  PURKU=pu;
  const tval=tut.filter(b=>b.research_status==='valmis'),tjono=tut.filter(b=>b.research_status==='pyydetty').length;
  hy.innerHTML=pkBanneri(pk.quizzes[0])+vkBanneri()+shelf('Kesken',kes.length,kes.map(b=>b.media==='kirja'?spine(b):tile(b)).join(''),'row books')
   +shelf('Tutkimukset',tjono?tjono+' tutkittavana'+purkuNappi():'',tlista(tval,tjono),'list')
+  +shelf('Konseptit','<a href="/konseptit">kaikki</a>',ko.konseptit.map(ktile).join(''))
   +shelf('Kuuntele ja katso','',kuu.map(tile).join(''))
   +shelf('Perehdy',per.length,per.map(tile).join(''))
   +shelf('Helmet','',hel.map(tile).join(''))
@@ -922,6 +967,7 @@ function kortti(b,newId){return '<div class="bm'+(b.id===newId?' new':'')+'"><di
   ).join('')+'</div>':'')
  +(b.media==='kirja'?'<a class="lit" href="/kirja/'+esc(b.id)+'">'+BOOK+'Kirjamuistio<span>'+(b.recall?'jatka':'aloita')+'</span></a>':'')
 +(b.research_status==='valmis'?'<a class="lit" href="/tutkimus/'+esc(b.id)+'">'+TUTKI+'Tutkimus<span>avaa</span></a>':'')
++(b.konsepti?'<a class="lit" href="/konsepti/'+esc(b.id)+'">'+IDEA+(b.konsepti==='konsepti'?'Konsepti':'Lyhyesti')+'<span>avaa</span></a>':'')
 +(b.transcript_words?'<a class="lit" href="/litteraatti/'+esc(b.id)+'">'+LIT+'Koko litteraatti<span>'+Math.max(1,Math.round(b.transcript_words/230))+' min</span></a>':'')
 +(b.note?'<details><summary>'+CHEV+'Kortti</summary><pre>'+esc(b.note)+'</pre></details>':'')
  +(luettava(b)?'<a class="lit" href="/lue/'+esc(b.id)+'">'+LIT+'Lue ja korosta<span>'+Math.max(1,Math.round(b.excerpt.length/1300))+' min</span></a>':'')
@@ -1025,4 +1071,6 @@ const TRANSCRIPT_PAGE = transcriptPage(CSS);
 const READER_PAGE = readerPage(CSS);
 const BOOK_PAGE = bookPage(CSS);
 const RESEARCH_PAGE = researchPage(CSS);
+const KONSEPTIT_PAGE = konseptitPage(CSS);
+const KONSEPTI_PAGE = konseptiPage(CSS);
 const QUIZ_PAGE = quizPage(CSS);

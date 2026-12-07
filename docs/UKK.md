@@ -147,6 +147,13 @@ kytketty. → [routines/README.md](../routines/README.md#käynnistä-nyt--nappi-
 Geminin tekijänoikeussuodatin (RECITATION) kieltäytyy osasta. Sitä ei
 kierretä; tiivistelmä ja aiheet tulevat silti.
 
+**Mitä Konseptit ovat, ja miksi X-tallennuksestani tuli "lyhyt"?**
+Aamurutiini avaa jokaisen X- ja some-tallennuksen osioon `/konseptit`:
+kehikosta tai ajatusmallista konseptikortin alkuperäisine kuvineen, muusta
+(uutinen, video, vitsi) parin lauseen kuvauksen. Väärän tyypin voi pyytää
+Claudelta korjaamaan: *"tee tästä konsepti"*.
+→ [KAYTTO.md](KAYTTO.md#konseptit--x-ja-some-avattuina-kuvineen-7122026)
+
 **Miksi X- ja Reddit-linkeistä tulee vain otsikko?**
 Ne vaativat kirjautumisen. Rutiini kokeilee julkisia reittejä. → [LAHTEET.md](../skills/lukupino-rikasta/LAHTEET.md)
 

@@ -8,6 +8,7 @@ import { fetchMeta, noFetchReason, norm } from "./fetchmeta";
 import { addQuote, exportQuotes, syncQuotesFromNote } from "./quotes";
 import { MAX_TRANSCRIPT, deleteTranscript, getTranscript, markUnavailable, putTranscript } from "./transcripts";
 import { MAX_RESEARCH, getResearch, markResearchFailed, putResearch, requestResearch, wantsResearch } from "./research";
+import { deleteKonsepti, getKonsepti, putKonsepti, tarkistaKonsepti } from "./konseptit";
 import { MAX_FEEDBACK, createQuiz, dueRepeats, getQuiz, listQuizzes, putFeedback } from "./pistokoe";
 import { MAX_FILE_BYTES, deleteFile, disposition, getFile, guessType, isImage, isReadableDoc, migrateFileToR2, newFileKey, putFile, storageBackend, isolationHeaders } from "./files";
 
@@ -411,6 +412,7 @@ export async function deleteBookmark(env: Env, id: string): Promise<boolean> {
 			env.DB.prepare("UPDATE quotes SET bookmark_id = NULL WHERE bookmark_id = ?").bind(id),
 			env.DB.prepare("DELETE FROM transcripts WHERE bookmark_id = ?").bind(id),
 			env.DB.prepare("DELETE FROM research WHERE bookmark_id = ?").bind(id),
+			env.DB.prepare("DELETE FROM konseptit WHERE bookmark_id = ?").bind(id),
 		]);
 	}
 	if (ok) {
@@ -638,6 +640,69 @@ api.post("/api/research", async (c) => {
 api.get("/api/research/:id", async (c) => {
 	const r = await getResearch(c.env.DB, c.req.param("id"));
 	return r ? c.json(r) : c.json({ error: "not found" }, 404);
+});
+
+/**
+ * Konseptit (skills/lukupino-konsepti, 7.12.2026). POST /api/konsepti
+ * {id, tyyppi: "konsepti"|"lyhyt", nimi, ydin, text} tallentaa tai korvaa ·
+ * {id, poista: true} poistaa kortin (tallennus jää) · GET /api/konsepti/:id.
+ * Jono: /api/export, X- ja some-tallennukset, joilla konsepti on null.
+ */
+api.post("/api/konsepti", async (c) => {
+	const b = (await c.req.json().catch(() => ({}))) as { id?: string; poista?: boolean; tyyppi?: unknown; nimi?: unknown; ydin?: unknown; text?: unknown };
+	if (!b.id) return c.json({ error: "Anna id" }, 400);
+	if (b.poista === true) return (await deleteKonsepti(c.env.DB, b.id)) ? c.json({ id: b.id, konsepti: null }) : c.json({ error: "not found" }, 404);
+	const t = tarkistaKonsepti(b);
+	if ("error" in t) return c.json(t, 400);
+	return (await putKonsepti(c.env.DB, b.id, t))
+		? c.json({ id: b.id, konsepti: t.tyyppi, chars: t.text.length, url: new URL(`/konsepti/${b.id}`, c.req.url).toString() })
+		: c.json({ error: "not found" }, 404);
+});
+api.get("/api/konsepti/:id", async (c) => {
+	const k = await getKonsepti(c.env.DB, c.req.param("id"));
+	return k ? c.json(k) : c.json({ error: "not found" }, 404);
+});
+
+/**
+ * POST /api/bookmark/:id/files — liitä kuvia olemassa olevaan tallennukseen
+ * (multipart, kenttä `file`, valinnaisesti `name` kullekin; 7.12.2026).
+ * Konseptiskilli hakee X-julkaisun kuvat julkisesta rajapinnasta ja liittää ne
+ * tällä: infograafi näkyy kortilla ja konseptisivulla, eikä katoa, vaikka
+ * julkaisu poistettaisiin. Vain kuvat. Saman niminen tiedosto ohitetaan, joten
+ * ajon voi toistaa. Ensimmäinen kuva kansikuvaksi, jos kansikuvaa ei ole.
+ */
+const MAX_LIITTEET = 20;
+api.post("/api/bookmark/:id/files", async (c) => {
+	const id = c.req.param("id");
+	const db = new Db(c.env.DB);
+	const b = await db.get(id);
+	if (!b) return c.json({ error: "not found", message: "✗ Tallennusta ei löytynyt" }, 404);
+	const form = await c.req.formData().catch(() => null);
+	if (!form) return c.json({ error: "Lähetä multipart-lomake, kenttä file", message: "✗ Tiedosto puuttui" }, 400);
+	const picked = form.getAll("file").filter((f): f is File => f instanceof File && f.size > 0);
+	if (!picked.length) return c.json({ error: "Tiedosto puuttui", message: "✗ Tiedosto puuttui" }, 400);
+	const annetut = form.getAll("name").map(String);
+	const files: FileRef[] = [...b.files];
+	const olemassa = new Set(files.map((f) => f.name));
+	let lisatty = 0;
+	for (const [i, f] of picked.entries()) {
+		const name = (annetut[i] || f.name || `kuva-${files.length + 1}`).replace(/[^\w.\-]+/g, "-").slice(0, 120);
+		const type = guessType(name, f.type);
+		if (!isImage(type)) return c.json({ error: `${name}: vain kuvat (${type})`, message: "✗ Vain kuvia voi liittää" }, 415);
+		if (f.size > MAX_FILE_BYTES) return c.json({ error: `${name} on liian suuri`, message: "✗ Tiedosto on liian suuri" }, 413);
+		if (olemassa.has(name)) continue;
+		if (files.length >= MAX_LIITTEET) break;
+		const key = newFileKey(newId(), name);
+		await putFile(c.env, key, await f.arrayBuffer(), { name, type });
+		files.push({ key, name, type, size: f.size });
+		olemassa.add(name);
+		lisatty++;
+	}
+	if (lisatty) {
+		const kansi = files.find((f) => isImage(f.type));
+		await db.update(id, { files, ...(b.image_url || !kansi ? {} : { image_url: new URL(`/file/${kansi.key}`, c.req.url).toString() }) });
+	}
+	return c.json({ id, lisatty, files: files.length, message: lisatty ? `✓ ${lisatty} ${lisatty === 1 ? "kuva" : "kuvaa"} liitetty` : "↻ Kuvat olivat jo tallessa" });
 });
 
 /**

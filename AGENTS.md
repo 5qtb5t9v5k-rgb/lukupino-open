@@ -18,10 +18,11 @@ Lukupino is a personal reading inbox: one Cloudflare Worker (TypeScript, Hono) w
 | `src/fetchmeta.ts` | Metadata fetch at save time (≤ 10 ms CPU), RSS/oEmbed, `NO_FETCH_DOMAINS` |
 | `src/files.ts` | R2 with KV fallback, sandboxed serving |
 | `src/research.ts`, `tutkimus.ts` | Research storage, markdown render, SVG sanitizer, share/PDF page |
+| `src/konseptit.ts`, `konseptisivut.ts` | Konseptit: X and social saves as concept cards with original images (`/konseptit`, `/konsepti/:id`) |
 | `src/pistokoe.ts`, `quotes.ts`, `transcripts.ts`, `viikko.ts`, `kirja.ts`, `lukija.ts`, `litteraatti.ts` | Feature pages and their data |
 | `src/github-handler.ts`, `workers-oauth-utils.ts`, `utils.ts`, `session.ts` | Auth (GitHub OAuth upstream, CSRF-bound state, HMAC session cookie) |
 | `migrations/` | D1 schema, append-only |
-| `skills/` | Claude skills (Finnish): enrichment, research, quiz, transcription, and `lukupino-apu` (answering user questions). Visible to Claude Code via `.claude/skills` symlink |
+| `skills/` | Claude skills (Finnish): enrichment, research, concept cards (`lukupino-konsepti`), quiz, transcription, and `lukupino-apu` (answering user questions). Visible to Claude Code via `.claude/skills` symlink |
 | `routines/` | What scheduled Claude routines run; prompts in claude.ai are only starters |
 | `docs/` | Human docs + `kuvat/` screenshots |
 | `scripts/kuvakaappaukset/` | Reproducible demo data + screenshots for docs |

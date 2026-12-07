@@ -32,7 +32,7 @@ Koottu koodista 7.11.2026 (`wrangler.jsonc`, `worker-configuration.d.ts`,
 
 Workerilla ei ole omia ajastuksia (ei `triggers.crons`, ei `scheduled`-käsittelijää)
 [mitattu 7.11.2026]. Ajastetut työt ovat Claude Code -rutiineja
-([routines/README.md](../routines/README.md)):
+([routines/README.md](../routines/README.md)). Rutiini näkee vain ne repot, jotka on lisätty sille Routines-näkymässä; valvomaton ajo ei voi lisätä repoa itse, vaan pysähtyy [mitattu 8.11.2026].
 
 | Rutiini | Ehdotettu ajastus | Ohje |
 |---|---|---|

@@ -8,10 +8,10 @@
 // Huom: pistokoe-kuva vastaa yhteen väitteeseen selaimessa, joten se
 // muuttaa kantaa. Aja seed.mjs uudelleen ennen seuraavaa kaappausta.
 
-import { mkdirSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { JUURI, OSOITE, devVars, istuntoEvaste, kohdeviikko, lueDemo, pyynto, tarkistaPalvelin } from "./yhteinen.mjs";
+import { JUURI, KANSIO, OSOITE, devVars, istuntoEvaste, kohdeviikko, lueDemo, pyynto, tarkistaPalvelin } from "./yhteinen.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -53,8 +53,9 @@ async function main() {
 	await tarkistaPalvelin();
 	mkdirSync(ULOS, { recursive: true });
 	const vienti = await pyynto(vars, "/api/export");
+	const konseptit = JSON.parse(readFileSync(path.join(KANSIO, "konseptit.json"), "utf8")).tallennukset;
 	const id = (avain) => {
-		const t = demo.tallennukset.find((x) => x.avain === avain);
+		const t = demo.tallennukset.find((x) => x.avain === avain) ?? konseptit.find((x) => x.avain === avain);
 		const b = t && vienti.bookmarks.find((x) => x.url === new URL(t.url).toString());
 		if (!b) throw new Error(`Tallennusta ${avain} ei löytynyt — aja seed.mjs`);
 		return b.id;
@@ -134,6 +135,9 @@ async function main() {
 		poiminnat: { ctx: "puhelin", polku: "/poiminnat", odota: "#out .qt" },
 		// 9. Kirjamuistio.
 		kirja: { ctx: "puhelin", polku: `/kirja/${id("seitsemanveljesta")}`, odota: "#km .sec" },
+		// 13. Konseptit (7.12.2026): ruudukko ja yksi konsepti galleriaineen ja kaavioineen.
+		konseptit: { ctx: "puhelin", polku: "/konseptit", odota: ".kc img" },
+		konsepti: { ctx: "puhelin", polku: `/konsepti/${id("feynman")}`, odota: "#tx pre.mermaid svg", korkeus: (page) => alareuna(page, "#tx figure.kuva", 20) },
 		// 10. Lisää-paneeli auki.
 		lisaa: {
 			ctx: "puhelin",

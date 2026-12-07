@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350">
+<rect width="1080" height="1350" fill="#fbfaf6"/>
+<text x="80" y="110" style="font-family:Helvetica,Arial,sans-serif;font-size:26px;font-weight:700;letter-spacing:4px" fill="#1a1a1a">OPPIMISEN KORTIT</text>
+<text x="1000" y="110" text-anchor="end" style="font-family:Helvetica,Arial,sans-serif;font-size:26px;font-weight:700" fill="#1a1a1a">@demo_oppiminen</text>
+<rect x="80" y="132" width="920" height="4" fill="#1a1a1a"/>
+<text x="80" y="250" style="font-family:Georgia,'Times New Roman',serif;font-size:76px;font-weight:700" fill="#1a1a1a">Feynmanin tekniikka</text>
+<text x="80" y="312" style="font-family:Georgia,'Times New Roman',serif;font-size:36px;font-style:italic" fill="#555">Opit vasta, kun osaat selittää</text>
+<rect x="80" y="370" width="920" height="250" rx="22" fill="#ffffff" stroke="#1d3a2f" stroke-width="4"/>
+<circle cx="140" cy="436" r="32" fill="#1d3a2f"/>
+<text x="140" y="448" text-anchor="middle" style="font-family:Helvetica,Arial,sans-serif;font-size:34px;font-weight:700" fill="#fff">1</text>
+<text x="195" y="450" style="font-family:Helvetica,Arial,sans-serif;font-size:40px;font-weight:700" fill="#1a1a1a">Valitse aihe</text>
+<text x="120" y="510" style="font-family:Helvetica,Arial,sans-serif;font-size:31px" fill="#555">Kirjoita aiheen nimi paperin yläreunaan.</text>
+<text x="120" y="554" style="font-family:Helvetica,Arial,sans-serif;font-size:31px" fill="#555">Yksi käsite kerrallaan, ei koko kirjaa.</text>
+<rect x="80" y="650" width="920" height="250" rx="22" fill="#ffffff" stroke="#1d3a2f" stroke-width="4"/>
+<circle cx="140" cy="716" r="32" fill="#1d3a2f"/>
+<text x="140" y="728" text-anchor="middle" style="font-family:Helvetica,Arial,sans-serif;font-size:34px;font-weight:700" fill="#fff">2</text>
+<text x="195" y="730" style="font-family:Helvetica,Arial,sans-serif;font-size:40px;font-weight:700" fill="#1a1a1a">Selitä lapselle</text>
+<text x="120" y="790" style="font-family:Helvetica,Arial,sans-serif;font-size:31px" fill="#555">Kirjoita selitys niin kuin 12-vuotiaalle.</text>
+<text x="120" y="834" style="font-family:Helvetica,Arial,sans-serif;font-size:31px" fill="#555">Ei ammattisanoja: ne piilottavat aukot.</text>
+<rect x="80" y="930" width="920" height="280" rx="22" fill="#1d3a2f" stroke="#1d3a2f" stroke-width="4"/>
+<circle cx="140" cy="996" r="32" fill="#e3b341"/>
+<text x="140" y="1008" text-anchor="middle" style="font-family:Helvetica,Arial,sans-serif;font-size:34px;font-weight:700" fill="#1a1a1a">3</text>
+<text x="195" y="1010" style="font-family:Helvetica,Arial,sans-serif;font-size:40px;font-weight:700" fill="#ffffff">Etsi aukot</text>
+<text x="120" y="1070" style="font-family:Helvetica,Arial,sans-serif;font-size:31px" fill="#e6efe9">Kohta, jossa selitys takkuaa, on se,</text>
+<text x="120" y="1114" style="font-family:Helvetica,Arial,sans-serif;font-size:31px" fill="#e6efe9">jota et vielä ymmärrä. Palaa lähteeseen.</text>
+<rect x="80" y="1250" width="920" height="2" fill="#d9d4c8"/>
+<text x="80" y="1295" style="font-family:Helvetica,Arial,sans-serif;font-size:24px" fill="#777">Kuvitteellinen demo · Lukupino</text>
+<text x="1000" y="1295" text-anchor="end" style="font-family:Helvetica,Arial,sans-serif;font-size:24px" fill="#777">1 / 2</text>
+</svg>

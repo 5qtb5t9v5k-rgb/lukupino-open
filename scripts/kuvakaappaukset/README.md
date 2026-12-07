@@ -8,6 +8,7 @@ Kaikki ajetaan paikallisesti: skriptit kieltäytyvät muusta osoitteesta kuin
 |---|---|
 | `demo.json` | Kuvitteellinen demoaineisto: 21 tallennusta, kolme litteraattia, poiminnat ja pistokoe |
 | `tutkimus-ebbinghaus.md` | Demon valmis tutkimus kuvineen (SVG `--k-*`-väreillä) |
+| `konseptit.json`, `konseptit/*.svg` | Konseptit-osion demo: kuvitteelliset X-tallennukset, niiden infograafit ja kortit (7.12.2026) |
 | `seed.mjs` | Tyhjentää paikallisen kannan ja kylvää demoaineiston |
 | `kaappaa.mjs` | Ottaa kuvat Playwrightilla ja tallentaa ne `docs/kuvat/` |
 | `yhteinen.mjs` | Yhteiset apurit: `.dev.vars`, istuntoeväste, ajat Helsingin aikaa |

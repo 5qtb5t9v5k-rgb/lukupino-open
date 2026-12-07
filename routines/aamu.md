@@ -9,9 +9,10 @@ jonot ovat tyhjiä, lopeta yhteen riviin.
 
 ## 0. Ympäristö
 
-**Sinulla ei ole `mcp__lukupino__*`-työkaluja.** Ajastettu istunto ei saa
-MCP-yhteyksiä (todettu 16.9.2026). Käytä REST-rajapintaa curlilla. Älä tuhlaa
-aikaa MCP:n etsimiseen.
+**Sinulla ei ole `mcp__lukupino__*`-työkaluja**: rutiinille ei liitetä
+Lukupino-liitintä, ja REST toimii jokaisessa asennuksessa (alun perin
+ajastettu istunto ei saanut MCP-yhteyksiä lainkaan, todettu 16.9.2026). Käytä
+REST-rajapintaa curlilla. Älä tuhlaa aikaa MCP:n etsimiseen.
 
 ```bash
 B="${LUKUPINO_URL:?LUKUPINO_URL puuttuu}"
@@ -27,7 +28,8 @@ että se lisätään rutiinin ympäristön muuttujiin (`routines/README.md`).
 Lue ennen töitä tämän repon juuresta:
 [`skills/lukupino-rikasta/SKILL.md`](../skills/lukupino-rikasta/SKILL.md),
 [`skills/lukupino-rikasta/LAHTEET.md`](../skills/lukupino-rikasta/LAHTEET.md)
-ja [`skills/litteroi/SKILL.md`](../skills/litteroi/SKILL.md). Aja kaikki
+[`skills/litteroi/SKILL.md`](../skills/litteroi/SKILL.md) ja jonoa G varten
+[`skills/lukupino-konsepti/SKILL.md`](../skills/lukupino-konsepti/SKILL.md). Aja kaikki
 `skills/...`-komennot repon juuressa.
 
 ## Säännöt, jotka koskevat kaikkia jonoja
@@ -59,9 +61,12 @@ ja [`skills/litteroi/SKILL.md`](../skills/litteroi/SKILL.md). Aja kaikki
 | **D** koko litteraatti puuttuu | `note` sisältää `# Litteraatti (` ja `transcript_words` on `null` (arvo 0 = RECITATION, ei jonoon) | ≤ 3, niistä ≤ 1 Spotify | `skills/litteroi`, *Koko litteraatti* |
 | **E** tutkimukset | `research_status == "pyydetty"`, vanhin ensin | ≤ 2 | `skills/lukupino-tutki/SKILL.md` |
 | **F** pistokokeen palaute | `GET $B/api/quiz?limit=5`: `answered == n` ja `feedback_at` tyhjä | kaikki | `skills/lukupino-pistokoe/SKILL.md`, *Palaute* |
+| **G** konseptit | some-tallennus (X, Threads, Bluesky, LinkedIn, Reddit, Substack-muistiinpano tai `media: some`), `konsepti` on `null`, ja `summary`, `excerpt` tai `note` ei ole tyhjä. Ei `ei-noudettavissa`, ei listalla *Sisältö puuttuu*. Aja **jonon C jälkeen**, jotta juuri noudetut tulevat mukaan | ≤ 10, uusimmat ensin | `skills/lukupino-konsepti/SKILL.md` |
 
 Jonojen B ja D järjestys: arvio 3, arvio 0 (perehdy), arvio 2, sitten
-uusimmat. Jonon C ehdossa verrataan isäntänimeä, ei merkkijonoa:
+uusimmat. **Jono G:** ensin kuvat (`python3 skills/lukupino-konsepti/kuvat.py --id <id>`),
+sitten kortti (`POST $B/api/konsepti`); konsepti vai lyhyt ratkaistaan skillin
+vaiheessa 2. Jonon C ehdossa verrataan isäntänimeä, ei merkkijonoa:
 `spacex.com` sisältää merkkijonon `x.com` mutta ei kuulu jonoon.
 
 **Jono B, järjestys:** ensin koko litteraatti (`python3 skills/litteroi/koko.py --id <id>`),
@@ -102,6 +107,6 @@ jälkeen ja tarkista, että `summary`, `note`, `lists` ja litteroiduilla
 ## Vastaus
 
 Tarkista lopuksi viennistä, että jonot todella pienenivät. Kerro luvut
-erikseen: A, B, C, D ja E kukin ennen ja jälkeen, sekä montako
+erikseen: A, B, C, D, E ja G kukin ennen ja jälkeen, sekä montako
 pistokoepalautetta (F) kirjoitettiin. Jos jono ei pienene kolmena päivänä
 peräkkäin, se on vika eikä trendi: sano se erikseen.

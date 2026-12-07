@@ -51,6 +51,7 @@ jatkaa sitten siitä, mihin jäitte. Ja kun se on epävarma, se kysyy sinulta.
 | 📚 **Hylly** | Kesken olevat, kuunneltavat, tutkimukset, helmet ja luettavaa yhdellä silmäyksellä. |
 | 🎧 **Litteraatti ja soitin** | Videosta tai podcastista sanatarkka teksti aikaleimoineen; teksti seuraa toistoa, korosta lause poiminnaksi. |
 | 🔎 **Tutkimus** | Jaa numerolla 4, niin aamulla odottaa syventävä tutkimus kaavioineen ja oppimispolkuineen. Jaettavissa PDF:nä. |
+| 💡 **Konseptit** | X:n infograafit ja kehikot omaan osioonsa: alkuperäiset kuvat galleriana ja kortti, joka kertoo mistä on kyse, mikä konsepti ja miten sitä kokeilee. Muut some-jutut lyhyesti. |
 | ✅ **Pistokoe** | Sunnuntaisin 12 oikein/väärin-väitettä viikon lukemisista; palaute kertoo, mikä jäi mieleen ja mitä kerrata. |
 | ✍️ **Poiminnat ja kirjamuistio** | Lainauskokoelma, omat oivallukset ja kirjoille oma muistiopohja. |
 | 📊 **Viikko mediassa** | Wrapped-tyylinen viikkokooste. |

@@ -90,6 +90,9 @@ function inline(raw: string): string {
 		return `\u0000${codes.length - 1}\u0000`;
 	});
 	s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t: string, u: string) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+	// Sisäiset linkit toiseen konseptiin tai tutkimukseen (7.12.2026): vain
+	// nämä kaksi polkua ja id:n merkit, joten linkki ei voi viedä muualle.
+	s = s.replace(/\[([^\]]+)\]\((\/(?:konsepti|tutkimus)\/[A-Za-z0-9]{6,40})\)/g, (_, t: string, u: string) => `<a href="${u}">${t}</a>`);
 	s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 	s = s.replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g, "$1<em>$2</em>");
 	// Paljas osoite linkiksi; lauseen loppumerkki jää linkin ulkopuolelle.

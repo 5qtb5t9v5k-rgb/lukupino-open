@@ -8,6 +8,7 @@ import { deleteBookmark, enrichInBackground } from "./api";
 import { getTranscript } from "./transcripts";
 import { MAX_RESEARCH, getResearch, markResearchFailed, putResearch, requestResearch } from "./research";
 import { addQuote, syncQuotesFromNote } from "./quotes";
+import { KONSEPTI_TYYPIT, MAX_KONSEPTI, MAX_NIMI, MAX_YDIN, getKonsepti, putKonsepti, tarkistaKonsepti } from "./konseptit";
 import { MAX_FEEDBACK, MAX_ITEMS, QUIZ_KINDS, QUIZ_VIEWS, createQuiz, getQuiz, listQuizzes, putFeedback } from "./pistokoe";
 import { TEXT_ATTACH, guessType, htmlToText, newFileKey, putFile } from "./files";
 import { MAX_EXCERPT, newId, type FileRef } from "./db";
@@ -36,6 +37,7 @@ function fmt(b: Bookmark, full = false): string {
 	if (b.research_status === "valmis") lines.push(`  Research: ready — read it with get-research (${HOST}/tutkimus/${b.id})`);
 	else if (b.research_status === "pyydetty") lines.push("  Research: requested by the owner, not written yet (see the lukupino-tutki skill)");
 	else if (b.research_status === "ei-onnistu") lines.push("  Research: could not be done (get-research gives the reason)");
+	if (b.konsepti) lines.push(`  Concept card (${b.konsepti}): ${HOST}/konsepti/${b.id} — read it with get-concept`);
 	if (b.transcript_words) lines.push(`  Full transcript: ${b.transcript_words} words — read it with get-transcript`);
 	else if (b.transcript_words === 0) lines.push("  Full transcript: not available (Gemini refused verbatim text, RECITATION)");
 	if (b.description) lines.push(`  Description: ${b.description}`);
@@ -77,7 +79,7 @@ export function registerTools(server: McpServer, env: Env, ctx: ExecutionContext
 			"rating:3 (exactly), rating:2+ (at least), rating:0 (perehdy), has:rating, -has:rating,",
 			"has:note, -has:note, has:excerpt, has:summary, -has:summary, has:transcript, is:inlist, url:substring,",
 			"media:artikkeli|video|podcast|kirja|some|dokumentti|kuva (comma for several, e.g. media:podcast,video), progress:lukematta|kesken|luettu|any.",
-			"progress:kesken = what the owner is in the middle of right now. research:pyydetty|valmis|any = research the owner asked for (rating 4 when sharing). Empty query lists newest first.",
+			"progress:kesken = what the owner is in the middle of right now. research:pyydetty|valmis|any = research the owner asked for (rating 4 when sharing). konsepti:any|konsepti|lyhyt = has a card in the Konseptit section (-konsepti:any = not yet). Empty query lists newest first.",
 			"sortOrder 'rating' puts the best first — use it to pick what to read.",
 			"Paginate with nextCursor until it is null — never conclude from one page.",
 		].join(" "),
@@ -383,6 +385,35 @@ export function registerTools(server: McpServer, env: Env, ctx: ExecutionContext
 			if (failedReason) return text((await markResearchFailed(env.DB, bookmarkId, failedReason)) ? "Marked: research could not be done." : `Not found: ${bookmarkId}`);
 			if (!md?.trim()) return text("Give text or failedReason.");
 			return text((await putResearch(env.DB, bookmarkId, md.trim())) ? `Saved (${md.trim().length} chars): ${HOST}/tutkimus/${bookmarkId}` : `Not found: ${bookmarkId}`);
+		},
+	);
+
+	// Konseptit (7.12.2026; ks. konseptit.ts ja skills/lukupino-konsepti).
+	server.tool(
+		"get-concept",
+		"Read the Konseptit card of a bookmark: a framework or idea from X or other social media explained (kind konsepti), or a short note on any other social post (kind lyhyt). Search konsepti:any to list them.",
+		{ bookmarkId: z.string() },
+		async ({ bookmarkId }) => {
+			const k = await getKonsepti(env.DB, bookmarkId);
+			if (!k) return text(`No concept card for ${bookmarkId}.`);
+			return text(`# ${k.nimi} (${k.tyyppi})\n${HOST}/konsepti/${bookmarkId}\n\n${k.ydin}\n\n${k.text}`);
+		},
+	);
+
+	server.tool(
+		"save-concept",
+		"Save the Konseptit card for a bookmark (follow skills/lukupino-konsepti/SKILL.md); replaces an earlier one. kind 'konsepti' for a framework, model or method worth learning (text = markdown with the template headings and 0–2 figures), 'lyhyt' for any other social post (text = 2–4 sentences). Original images are attached separately (the skill's kuvat.py), not here. Never invent content the post does not have.",
+		{
+			bookmarkId: z.string(),
+			kind: z.enum(KONSEPTI_TYYPIT),
+			name: z.string().max(MAX_NIMI).describe("Concept name in Finnish, e.g. 'Delegointi = omistajuuden siirto'; for lyhyt a short headline"),
+			core: z.string().max(MAX_YDIN).describe("One sentence in Finnish: what this is about"),
+			text: z.string().max(MAX_KONSEPTI).describe("Markdown body in Finnish"),
+		},
+		async ({ bookmarkId, kind, name, core, text: md }) => {
+			const t = tarkistaKonsepti({ tyyppi: kind, nimi: name, ydin: core, text: md });
+			if ("error" in t) return text(`Not saved: ${t.error}`);
+			return text((await putKonsepti(env.DB, bookmarkId, t)) ? `Saved (${t.tyyppi}, ${t.text.length} chars): ${HOST}/konsepti/${bookmarkId}` : `Not found: ${bookmarkId}`);
 		},
 	);
 

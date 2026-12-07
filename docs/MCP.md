@@ -95,13 +95,16 @@ kuin Claudella [oletus].
 
 ## Ajastetut rutiinit eivät käytä MCP:tä
 
-Claude Coden ajastettu istunto ei saa MCP-yhteyksiä (todettu 16.9.2026), joten
-rutiinit käyttävät REST-rajapintaa (`LUKUPINO_URL` + `LUKUPINO_CAPTURE_TOKEN`).
+Rutiinit käyttävät REST-rajapintaa (`LUKUPINO_URL` + `LUKUPINO_CAPTURE_TOKEN`).
+Ajastettu istunto ei aluksi saanut MCP-yhteyksiä (todettu 16.9.2026). Nykyään
+rutiinille voi liittää liittimiä [mitattu 11.11.2026, Gmail], mutta REST toimii
+jokaisessa asennuksessa ilman liitintä, ja rutiinin oikeudet rajataan
+`ROUTINE_TOKEN`illa.
 Tämä ei vaadi sinulta mitään: [routines/README.md](../routines/README.md).
 
 ## Työkalut
 
-24 työkalua. Täysi kuvaus: [KAYTTO.md](KAYTTO.md#mcp-työkalut).
+26 työkalua. Täysi kuvaus: [KAYTTO.md](KAYTTO.md#mcp-työkalut).
 
 | Ryhmä | Työkalut |
 |---|---|
@@ -110,10 +113,11 @@ Tämä ei vaadi sinulta mitään: [routines/README.md](../routines/README.md).
 | Muokkaus | `update-bookmark`, `delete-bookmark` |
 | Listat | `get-lists`, `get-list-bookmarks`, `add-bookmark-to-list`, `remove-bookmark-from-list` |
 | Tutkimus | `request-research`, `save-research` |
+| Konseptit | `get-concept`, `save-concept` |
 | Pistokoe | `list-quizzes`, `get-quiz`, `create-quiz`, `save-quiz-feedback` |
 
 `search-bookmarks` ymmärtää rajaukset `after: before: list: status: rating:
-media: progress: has:note has:transcript research:` (esim. `rating:3
+media: progress: has:note has:transcript research: konsepti:` (esim. `rating:3
 media:podcast after:2026-10-01`).
 
 ## Vianetsintä

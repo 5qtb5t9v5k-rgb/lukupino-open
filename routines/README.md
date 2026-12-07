@@ -31,6 +31,8 @@ flowchart LR
 
 1. Avaa <https://claude.ai/code/routines> → **New routine**.
 2. **Repository:** oma forkkisi. Haara `main`.
+   Valitse repo tässä: kehote ei voi lisätä sitä itse, koska valvomaton ajo
+   ei pysty lisäämään istuntoon uutta repoa ja pysähtyy [mitattu 8.11.2026].
 3. **Environment:** luo oma ympäristö (esim. *lukupino*) ja lisää sen
    ympäristömuuttujiin:
 
