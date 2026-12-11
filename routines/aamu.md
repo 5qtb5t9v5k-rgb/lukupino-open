@@ -59,7 +59,7 @@ Lue ennen töitä tämän repon juuresta:
 | **B** litteroimaton ääni tai video | osoitteessa `youtube.com`, `youtu.be` tai `open.spotify.com`, **eikä** `note` sisällä riviä `# Litteraatti`. Ei muuta ehtoa | ≤ 3, niistä ≤ 1 Spotify | skilli, vaihe 2d |
 | **C** X, Reddit, Substack | `ei-noudettavissa`, `summary` tyhjä, ei listalla *Sisältö puuttuu*, **isäntänimi** tasan `x.com`, `twitter.com`, `www.reddit.com`, `reddit.com` tai `substack.com` (polussa `/note/`) | kaikki, Redditissä 20 s väli | skilli, vaihe 2e ja `LAHTEET.md` |
 | **D** koko litteraatti puuttuu | `note` sisältää `# Litteraatti (` ja `transcript_words` on `null` (arvo 0 = RECITATION, ei jonoon) | ≤ 3, niistä ≤ 1 Spotify | `skills/litteroi`, *Koko litteraatti* |
-| **E** tutkimukset | `research_status == "pyydetty"`, vanhin ensin | ≤ 2 | `skills/lukupino-tutki/SKILL.md` |
+| **E** tutkimukset | `research_status == "pyydetty"`, vanhin ensin. Sen jälkeen täydennys: `GET $B/api/research?ilman=ydin` (valmiit tutkimukset ilman ydintä) | ≤ 2, täydennys ≤ 5 | `skills/lukupino-tutki/SKILL.md` (uusi tutkimus: vaiheet 1–4; täydennys: *Täydennys*) |
 | **F** pistokokeen palaute | `GET $B/api/quiz?limit=5`: `answered == n` ja `feedback_at` tyhjä | kaikki | `skills/lukupino-pistokoe/SKILL.md`, *Palaute* |
 | **G** konseptit | some-tallennus (X, Threads, Bluesky, LinkedIn, Reddit, Substack-muistiinpano tai `media: some`), `konsepti` on `null`, ja `summary`, `excerpt` tai `note` ei ole tyhjä. Ei `ei-noudettavissa`, ei listalla *Sisältö puuttuu*. Aja **jonon C jälkeen**, jotta juuri noudetut tulevat mukaan | ≤ 10, uusimmat ensin | `skills/lukupino-konsepti/SKILL.md` |
 

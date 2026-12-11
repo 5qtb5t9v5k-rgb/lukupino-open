@@ -211,6 +211,7 @@
 			"tila": "noudettu",
 			"arvio": 0,
 			"listat": ["Teknologia", "Oppiminen"],
+			"tutkimus": "tutkimukset.json",
 			"tallennettu": { "viikko": 0, "pv": 1, "klo": "21:58" },
 			"kansi": { "muoto": "verkko", "varit": ["#14181f", "#7fb2f0"] }
 		},
@@ -257,6 +258,7 @@
 			"tila": "noudettu",
 			"arvio": 3,
 			"listat": ["Ajattelu", "Oppiminen"],
+			"tutkimus": "tutkimukset.json",
 			"tallennettu": { "viikko": 0, "pv": 2, "klo": "12:30" },
 			"kansi": { "muoto": "ruudukko", "varit": ["#e8c95a", "#1d2b24"] },
 			"omin_sanoin": ["Yksi ajatus per lappu, ja jokaisesta lapusta linkki toiseen. Kortisto ei ole muistin varasto vaan keskustelukumppani: se yllättää, kun palaa vanhaan lappuun."]
@@ -269,6 +271,7 @@
 			"media": "artikkeli",
 			"tila": "noudettu",
 			"listat": ["Luettavaa"],
+			"tutkimus": "tutkimukset.json",
 			"tallennettu": { "viikko": 0, "pv": 3, "klo": "20:05" },
 			"kansi": { "muoto": "revontulet", "varit": ["#0c1511", "#8fd3b0"] }
 		},
@@ -305,6 +308,7 @@
 			"tila": "noudettu",
 			"arvio": 2,
 			"listat": ["Suomi"],
+			"tutkimus": "tutkimukset.json",
 			"tallennettu": { "viikko": 0, "pv": 5, "klo": "08:30" }
 		},
 		{
@@ -412,8 +416,20 @@
 			"tila": "noudettu",
 			"arvio": 0,
 			"listat": ["Oppiminen"],
+			"tutkimus": "tutkimukset.json",
 			"tallennettu": { "tunteja_sitten": 3 },
 			"kansi": { "muoto": "porras", "varit": ["#2f4b7c", "#e3b341"] }
+		},
+		{
+			"avain": "muistijalki",
+			"url": "https://fi.wikipedia.org/wiki/Muisti",
+			"otsikko": "Miksi muistamme lapsuuden kesät paremmin kuin viime viikon kokoukset – ja mitä se kertoo muistin toiminnasta",
+			"tiivistelma": "Erottuvat ja tunnepitoiset tapahtumat jäävät mieleen, toistuva arki sulautuu yhdeksi muistoksi.",
+			"media": "artikkeli",
+			"tila": "noudettu",
+			"listat": [],
+			"tutkimus": "tutkimukset.json",
+			"tallennettu": { "viikko": -9, "pv": 4, "klo": "21:15" }
 		}
 	],
 	"poiminnat": [

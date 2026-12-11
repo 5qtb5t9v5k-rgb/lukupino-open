@@ -158,16 +158,26 @@ async function main() {
 		console.log(`  litteraatti ${t.avain}: ${r.words} sanaa`);
 	}
 
-	// 4. Tutkimukset: valmis markdown-tiedostosta tai pelkkä pyyntö jonoon.
-	const tutkimusAika = aika({ viikko: 0, pv: 6, klo: "07:10" }, nyt);
+	// 4. Tutkimukset: pelkkä pyyntö jonoon, valmis markdown-tiedostosta tai
+	//    lyhyt demoteksti tiedostosta tutkimukset.json. Ydin ja kolme nostoa
+	//    (11.12.2026) tulevat samasta tiedostosta; ilman niitä tallennettu
+	//    tutkimus näyttää kortin varapolun.
+	const tutkimukset = JSON.parse(readFileSync(path.join(KANSIO, "tutkimukset.json"), "utf8")).tutkimukset;
+	const tutkimusAjat = new Map();
 	for (const t of demo.tallennukset.filter((x) => x.tutkimus)) {
 		if (t.tutkimus === "pyydetty") {
 			await api("/api/research", { method: "POST", body: { id: idOf(t.avain), request: true } });
-		} else {
-			const text = readFileSync(path.join(KANSIO, t.tutkimus), "utf8").replaceAll("{{TUTKITTU}}", fiPvm(tutkimusAika));
-			await api("/api/research", { method: "POST", body: { id: idOf(t.avain), text } });
+			console.log(`  tutkimus ${t.avain}: pyydetty`);
+			continue;
 		}
-		console.log(`  tutkimus ${t.avain}: ${t.tutkimus === "pyydetty" ? "pyydetty" : "valmis"}`);
+		const d = tutkimukset[t.avain] ?? {};
+		const luotu = aika(d.tutkittu ?? { viikko: 0, pv: 6, klo: "07:10" }, nyt);
+		tutkimusAjat.set(t.avain, { luotu, sanoja: d.sanoja ?? null });
+		const raaka = d.teksti ? d.teksti.join("\n") : readFileSync(path.join(KANSIO, t.tutkimus), "utf8");
+		const body = { id: idOf(t.avain), text: raaka.replaceAll("{{TUTKITTU}}", fiPvm(luotu)) };
+		if (d.ydin) Object.assign(body, { ydin: d.ydin, nostot: d.nostot });
+		const r = await api("/api/research", { method: "POST", body });
+		console.log(`  tutkimus ${t.avain}: valmis${r.ydin ? ", ydin" : ""}`);
 	}
 
 	// 5. Poiminnat: omat sanat /api/quotes, korostukset kuten UI ne tallentaa.
@@ -251,7 +261,9 @@ async function main() {
 		const bid = idOf(t.avain);
 		lauseet.push(`UPDATE bookmarks SET updated_at = saved_at WHERE id = ${s(bid)};`);
 		if (t.litteraatti) lauseet.push(`UPDATE transcripts SET created_at = ${s(lisaaMinuutteja(ajat.get(t.avain), 30))} WHERE bookmark_id = ${s(bid)};`);
-		if (t.tutkimus && t.tutkimus !== "pyydetty") lauseet.push(`UPDATE research SET created_at = ${s(tutkimusAika)} WHERE bookmark_id = ${s(bid)};`);
+		const ta = tutkimusAjat.get(t.avain);
+		// Demotekstit ovat lyhyitä: sanamäärä asetetaan käsin, jotta kortin lukuaika näyttää oikean tutkimuksen mitalta.
+		if (ta) lauseet.push(`UPDATE research SET created_at = ${s(ta.luotu)}${ta.sanoja ? `, sanoja = ${Number(ta.sanoja)}` : ""} WHERE bookmark_id = ${s(bid)};`);
 	}
 	lauseet.push(`UPDATE quizzes SET created_at = ${s(aika(pk.luotu, nyt))} WHERE id = ${s(koe.id)};`);
 	for (const [pos, klo] of vastatut) {

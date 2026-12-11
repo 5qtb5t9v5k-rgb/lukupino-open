@@ -69,7 +69,7 @@ suunnasta (viidestä luonnoksesta *Hylly*):
 
 - **Kesken** — `progress:kesken`; kirjat kirjanselkinä, muut tiiliinä
 - **Kuuntele ja katso** — litteroidut (`has:transcript`), tiili avaa soittimen
-- **Tutkimukset** — kolme uusinta yhden rivin otsikkoina, loput *Näytä kaikki* -napin takana (20.10.2026)
+- **Tutkimukset** — kolme uusinta korttina (kansi, aihe, ydin yhdellä lauseella, lukuaika), *kaikki n* vie sivulle `/tutkimukset` (11.12.2026)
 - **Konseptit** — uusimmat konseptikortit pystykuvina, *kaikki* vie osioon `/konseptit` (7.12.2026)
 - **Perehdy** (`rating:0`), **Helmet** (`rating:3`)
 - **Luettavaa** — uusimmat artikkelit tiivistelmineen; rivi avaa kortin alapaneeliin (arvio, tila, tutkimus, poiminta, Lue ja korosta), josta pääsee takaisin hyllylle sulkemalla — ei rullaamista listaan eikä suoraan lähteeseen (21.10.2026)
@@ -311,9 +311,38 @@ harjoitus, avoimet kysymykset ja tarkistetut lähteet. Sapluuna hyväksyttiin
 ensimmäisellä tutkimuksella.
 
 Valmis tutkimus näkyy kortissa linkkinä **Tutkimus**, Hyllyn rivillä
-*Tutkimukset* ja sivulla `/tutkimus/<id>`: palvelin muuntaa markdownin
-HTML:ksi (`renderMarkdown`, `research.ts`; kaikki teksti escapetaan, linkeistä
-vain http(s)), ja tekstiä voi korostaa poiminnoiksi kuten litteraatissa.
+*Tutkimukset*, sivulla `/tutkimukset` ja sivulla `/tutkimus/<id>`: palvelin
+muuntaa markdownin HTML:ksi (`renderMarkdown`, `research.ts`; kaikki teksti
+escapetaan, linkeistä vain http(s)), ja tekstiä voi korostaa poiminnoiksi
+kuten litteraatissa.
+
+**Tutkimukset-sivu ja kortti** (11.12.2026):
+
+<p align="center"><img src="kuvat/tutkimukset.png" width="280" alt="Tutkimukset: aihesirut ja kortit"></p>
+
+`/tutkimukset` listaa kaikki valmiit tutkimukset uusimmasta alkaen
+kuukausittain; sirut rajaavat aiheen mukaan. Kortissa on
+
+- **kansi**, jonka selain piirtää tutkimuksen tunnisteesta: sama tutkimus saa
+  aina saman kuvion, ja väri on aiheen
+- **aihe** eli tallennuksen ensimmäinen lista. Aiheella on yksi väri koko
+  sovelluksessa (`src/aiheet.ts`: *AI & agentit* sininen, *Tuotejohtaminen*
+  violetti, *Yrittäjyys & GTM* punainen, *Talous* ruskea, *Ajattelu &
+  tuottavuus* turkoosi, *Luettavaa* ja listattomat harmaa; muu lista saa
+  yhden viidestä nimensä mukaan). Konseptit käyttää samoja värejä
+- **ydin**: tutkimuksen johtopäätös yhdellä lauseella. Jos ydintä ei vielä
+  ole, kortti näyttää *Mistä on kyse* -osion ensimmäisen virkkeen harmaana
+- **lukuaika** (150 sanaa minuutissa, kuvien koodi ei mukana) ja kuvien määrä
+- **tila** vain silloin, kun se tiedetään: *Uusi* (alle 7 päivää, ei luettu)
+  tai *✓ Luettu*; lisäksi tähdet, jos tallennuksella on arvio.
+
+Tutkimussivulla otsikon alla on ydin ja ennen tekstiä laatikko **Kolmessa
+lauseessa**: pääväite, tärkein mekanismi tai näyttö, ja varaus. Ytimen ja
+nostot kirjoittaa tutkimuksen tekijä (`skills/lukupino-tutki/SKILL.md`,
+vaihe 3c), ja ne näytetään pelkkänä tekstinä. Sivun lopussa on **Merkitse
+luetuksi**. Merkki on omistajan: sen voi asettaa vain kirjautuneena
+(`POST /ui/research/:id/luettu`), eikä `/api` tai MCP kirjoita sitä. Uusi
+teksti samalle tallennukselle nollaa merkin, ytimen ja nostot.
 
 **Kuvat** (1.11.2026): tutkimuksessa voi olla 1–5 kuvaa aidattuina
 lohkoina ```` ```svg Kuvateksti ```` ja ```` ```mermaid Kuvateksti ````.
@@ -331,7 +360,8 @@ ja jsDelivristä, yhteydet vain omaan osoitteeseen. Ohjeet kirjoittajalle:
 `skills/lukupino-tutki/SKILL.md`, vaihe 3b.
 
 Tila on kirjanmerkillä (`research_status`: `pyydetty` → `valmis` tai
-`ei-onnistu` syineen) ja teksti taulussa `research` (migraatio 0012).
+`ei-onnistu` syineen) ja teksti taulussa `research` (migraatio 0012; ydin,
+nostot, sanamäärä, kuvien määrä ja luettu-merkki migraatiossa 0016).
 Uudelleenjako numerolla 4 ei tyhjennä valmista tutkimusta; uusiminen on
 `force`.
 
@@ -346,11 +376,14 @@ jaetaan PDF eikä linkkiä.
 
 | Pääte | Mitä |
 |---|---|
-| `POST /api/research` `{id, text}` | tallenna markdown, tila valmis (bearer) |
+| `POST /api/research` `{id, text, ydin, nostot}` | tallenna markdown, ydin (≤ 240 merkkiä) ja kolme nostoa; tila valmis (bearer). Ilman ydintä teksti tallentuu, mutta kortti jää ilman |
+| `POST /api/research` `{id, ydin, nostot}` | lisää ydin ja nostot valmiiseen tutkimukseen; teksti säilyy (bearer) |
+| `GET /api/research` · `?ilman=ydin` | valmiit tutkimukset ilman tekstiä; `ilman=ydin` vain ne, joilta ydin puuttuu (bearer) |
 | `POST /api/research` `{id, failed: "<syy>"}` | ei onnistunut (bearer) |
 | `POST /api/research` `{id, request: true\|false, force?}` | pyydä tai peru (bearer) |
 | `GET /api/research/:id` | teksti takaisin (bearer) |
 | `GET /ui/research/:id` · `POST /ui/bookmark/:id/research` | lukunäkymä ja Tutki-nappi (istunto) |
+| `GET /ui/tutkimukset` · `POST /ui/research/:id/luettu` `{luettu}` | kortit ja jonon koko; luettu-merkki (istunto) |
 
 **Oppimispolku pinoon** (20.10.2026): tutkimussivulla jokaisen
 *Oppimispolku*-osion linkin perässä on nappi **+ pinoon**. Se tallentaa
@@ -524,7 +557,10 @@ Lisätty 17.10.2026 (omia, ei Karakeepissa):
 
 - `get-research` · `request-research` · `save-research` (20.10.2026) —
   tutkimus: lue valmis, pyydä tai peru (`force` uusii valmiin), tallenna
-  markdown tai `failedReason`. Haussa `research:pyydetty|valmis|any`.
+  markdown tai `failedReason`. `save-research` ottaa tekstin mukana kentät
+  `ydin` (johtopäätös yhdellä lauseella) ja `nostot` (kolme lausetta), ja
+  ilman tekstiä ne lisätään valmiiseen tutkimukseen (11.12.2026). Haussa
+  `research:pyydetty|valmis|any`.
 
 - `get-concept` · `save-concept` (7.12.2026) — Konseptit-kortti: lue tai
   tallenna (`kind` konsepti tai lyhyt, `name`, `core`, `text`;

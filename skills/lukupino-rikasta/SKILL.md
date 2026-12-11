@@ -353,9 +353,15 @@ Omistaja pyytää tutkimuksen jakamalla linkin numerolla 4 tai painamalla
 kortin Tutki-nappia (20.10.2026). Jono: viennistä `research_status ==
 "pyydetty"`, vanhin ensin. Ota **enintään 2 per ajo** ja tee ne skillin
 `skills/lukupino-tutki/SKILL.md` mukaan — sapluuna on omistajan hyväksymä,
-älä muuta sitä. Tallenna `POST /api/research` (`{id, text}` tai
-`{id, failed}`). Sisällön puuttuessa merkitse `failed`, älä kirjoita
-otsikosta.
+älä muuta sitä. Tallenna `POST /api/research` (`{id, text, ydin, nostot}`
+tai `{id, failed}`): ydin ja kolme nostoa kirjoitetaan skillin vaiheessa 3c
+ja lähetetään aina tekstin mukana (11.12.2026). Sisällön puuttuessa merkitse
+`failed`, älä kirjoita otsikosta.
+
+Jonon jälkeen **täydennys, enintään 5 per ajo:** `GET $B/api/research?ilman=ydin`
+listaa valmiit tutkimukset, joilta ydin puuttuu. Kirjoita niille ydin ja
+nostot skillin kohdan *Täydennys* mukaan ja tallenna `{id, ydin, nostot}`
+ilman tekstiä, jolloin teksti ja omistajan luettu-merkki säilyvät.
 
 ## Vaihe 2g — Jono F: pistokokeen palaute
 

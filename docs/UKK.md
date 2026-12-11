@@ -154,6 +154,22 @@ kehikosta tai ajatusmallista konseptikortin alkuperäisine kuvineen, muusta
 Claudelta korjaamaan: *"tee tästä konsepti"*.
 → [KAYTTO.md](KAYTTO.md#konseptit--x-ja-some-avattuina-kuvineen-7122026)
 
+**Missä näen kaikki tutkimukset?**
+Sivulla `/tutkimukset`: etusivun *Tutkimukset*-hyllyn linkki *kaikki n*.
+Sirut rajaavat aiheen (tallennuksen ensimmäinen lista) mukaan.
+→ [KAYTTO.md](KAYTTO.md#tutkimus--jaa-numerolla-4-20102026)
+
+**Mistä tutkimuskortin lause tulee, ja miksi osassa se on harmaa?**
+Lause on tutkimuksen *ydin*: johtopäätös, jonka tutkimuksen kirjoittanut
+rutiini tiivistää yhteen virkkeeseen. Harmaa teksti on tutkimuksen ensimmäinen
+virke, ja se näkyy, kun ydintä ei vielä ole (ennen 11.12.2026 tehdyt
+tutkimukset). Rutiini täydentää ne viisi kerrallaan, tai pyydä Claudelta:
+*"täydennä tutkimusten ytimet"*. → [skills/lukupino-tutki](../skills/lukupino-tutki/SKILL.md)
+
+**Merkitseekö Lukupino tutkimuksen luetuksi itse?**
+Ei. *Merkitse luetuksi* on tutkimussivun lopussa, ja vain sinä voit painaa
+sitä: rutiinit ja Claude eivät voi kirjoittaa merkkiä.
+
 **Miksi X- ja Reddit-linkeistä tulee vain otsikko?**
 Ne vaativat kirjautumisen. Rutiini kokeilee julkisia reittejä. → [LAHTEET.md](../skills/lukupino-rikasta/LAHTEET.md)
 

@@ -7,7 +7,7 @@ import { readSession } from "./session";
 import { fetchMeta, noFetchReason, norm } from "./fetchmeta";
 import { addQuote, exportQuotes, syncQuotesFromNote } from "./quotes";
 import { MAX_TRANSCRIPT, deleteTranscript, getTranscript, markUnavailable, putTranscript } from "./transcripts";
-import { MAX_RESEARCH, getResearch, markResearchFailed, putResearch, requestResearch, wantsResearch } from "./research";
+import { MAX_RESEARCH, getResearch, listTutkimukset, markResearchFailed, putResearch, requestResearch, setYdin, tarkistaYdin, wantsResearch } from "./research";
 import { deleteKonsepti, getKonsepti, putKonsepti, tarkistaKonsepti } from "./konseptit";
 import { MAX_FEEDBACK, createQuiz, dueRepeats, getQuiz, listQuizzes, putFeedback } from "./pistokoe";
 import { MAX_FILE_BYTES, deleteFile, disposition, getFile, guessType, isImage, isReadableDoc, migrateFileToR2, newFileKey, putFile, storageBackend, isolationHeaders } from "./files";
@@ -624,19 +624,31 @@ api.get("/api/transcript/:id", async (c) => {
  * {id, failed: "<syy>"} ei onnistunut · {id, request: true|false} pyytää tai
  * peruu (force: true uusii valmiin). GET /api/research/:id — teksti takaisin.
  * Jono: /api/export, research_status = "pyydetty".
+ *
+ * Ydin ja kolme nostoa (11.12.2026): {id, text, ydin, nostot: [3 lausetta]}
+ * tallentaa ne tekstin kanssa; {id, ydin, nostot} ilman tekstiä täydentää
+ * valmiin tutkimuksen. GET /api/research listaa valmiit ilman tekstiä,
+ * ?ilman=ydin vain ne, joilta ydin puuttuu (täydennysjono). Luettu-merkki
+ * on omistajan eikä kuulu tähän rajapintaan (/ui/research/:id/luettu).
  */
 api.post("/api/research", async (c) => {
-	const b = (await c.req.json().catch(() => ({}))) as { id?: string; text?: string; failed?: string; request?: boolean; force?: boolean };
+	const b = (await c.req.json().catch(() => ({}))) as { id?: string; text?: string; failed?: string; request?: boolean; force?: boolean; ydin?: unknown; nostot?: unknown };
 	if (!b.id) return c.json({ error: "Anna id" }, 400);
 	if (typeof b.request === "boolean") {
 		const st = await requestResearch(c.env.DB, b.id, b.request, !!b.force);
 		return st === undefined ? c.json({ error: "not found" }, 404) : c.json({ id: b.id, research_status: st });
 	}
 	if (b.failed) return (await markResearchFailed(c.env.DB, b.id, b.failed)) ? c.json({ id: b.id, research_status: "ei-onnistu" }) : c.json({ error: "not found" }, 404);
-	if (typeof b.text !== "string" || !b.text.trim()) return c.json({ error: "Anna text, failed tai request" }, 400);
+	const y = tarkistaYdin(b);
+	if (y && "error" in y) return c.json(y, 400);
+	if (typeof b.text !== "string" || !b.text.trim()) {
+		if (!y) return c.json({ error: "Anna text, ydin ja nostot, failed tai request" }, 400);
+		return (await setYdin(c.env.DB, b.id, y)) ? c.json({ id: b.id, research_status: "valmis", ydin: true }) : c.json({ error: "not found" }, 404);
+	}
 	if (b.text.length > MAX_RESEARCH) return c.json({ error: `Liian pitkä (yli ${MAX_RESEARCH} merkkiä)` }, 413);
-	return (await putResearch(c.env.DB, b.id, b.text.trim())) ? c.json({ id: b.id, research_status: "valmis", chars: b.text.trim().length }) : c.json({ error: "not found" }, 404);
+	return (await putResearch(c.env.DB, b.id, b.text.trim(), y)) ? c.json({ id: b.id, research_status: "valmis", chars: b.text.trim().length, ydin: !!y }) : c.json({ error: "not found" }, 404);
 });
+api.get("/api/research", async (c) => c.json({ tutkimukset: await listTutkimukset(c.env.DB, { ilmanYdinta: c.req.query("ilman") === "ydin" }) }));
 api.get("/api/research/:id", async (c) => {
 	const r = await getResearch(c.env.DB, c.req.param("id"));
 	return r ? c.json(r) : c.json({ error: "not found" }, 404);

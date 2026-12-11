@@ -17,10 +17,11 @@ import { transcriptPage } from "./litteraatti";
 import { readerPage } from "./lukija";
 import { bookPage } from "./kirja";
 import { researchPage, researchSharePage } from "./tutkimus";
-import { getResearch, renderMarkdown, requestResearch, stripPersonal } from "./research";
+import { getResearch, listTutkimukset, renderMarkdown, requestResearch, setLuettu, stripPersonal } from "./research";
 import { answerItem, listQuizzes, quizForUi, quizPage } from "./pistokoe";
 import { getKonsepti, listKonseptit, parseTyyppi } from "./konseptit";
 import { konseptiPage, konseptitPage } from "./konseptisivut";
+import { TKORTTI_CSS, TKORTTI_JS, tutkimuksetPage } from "./tutkimukset";
 
 export const ui = new Hono<{ Bindings: Env }>();
 
@@ -183,6 +184,14 @@ ui.get("/tutkimus/:id/jaa", async (c) => {
 	return c.html(researchSharePage({ id, title: b.title || b.url, url: b.url, created_at: r.created_at, html: renderMarkdown(stripPersonal(r.text), { vainVaalea: true }) }), 200, { "Content-Security-Policy": TUTKIMUS_CSP });
 });
 ui.get("/tutkimus/:id", (c) => c.html(RESEARCH_PAGE, 200, { "Content-Security-Policy": TUTKIMUS_CSP }));
+// Kaikki tutkimukset kortteina (11.12.2026), ks. tutkimukset.ts. Ydin on
+// mallin kirjoittamaa, joten sama CSP kuin tutkimussivulla.
+ui.use("/tutkimukset", async (c, next) => {
+	const login = await readSession(c.req.raw, c.env.COOKIE_ENCRYPTION_KEY);
+	if (!login) return c.html(LOGIN_PAGE);
+	await next();
+});
+ui.get("/tutkimukset", (c) => c.html(TUTKIMUKSET_PAGE, 200, { "Content-Security-Policy": TUTKIMUS_CSP }));
 ui.get("/ui/research/:id", async (c) => {
 	const id = c.req.param("id");
 	const b = await new Db(c.env.DB).get(id);
@@ -190,12 +199,34 @@ ui.get("/ui/research/:id", async (c) => {
 	const r = await getResearch(c.env.DB, id);
 	const q = await c.env.DB.prepare("SELECT id, text, kind FROM quotes WHERE bookmark_id = ?").bind(id).all();
 	return c.json({
-		bookmark: { id: b.id, title: b.title, url: b.url, rating: b.rating, media: b.media, research_status: b.research_status },
+		bookmark: { id: b.id, title: b.title, url: b.url, rating: b.rating, media: b.media, research_status: b.research_status, lists: b.lists },
 		html: r?.text ? renderMarkdown(r.text) : null,
 		note: r?.note ?? null,
 		created_at: r?.created_at ?? null,
+		// Ydin, kolme nostoa ja mitat sivun alkuun (11.12.2026); sivu escapettaa ne itse.
+		ydin: r?.ydin ?? null,
+		nostot: r?.nostot ?? null,
+		sanoja: r?.sanoja ?? null,
+		kuvia: r?.kuvia ?? null,
+		luettu_at: r?.luettu_at ?? null,
 		quotes: q.results,
 	});
+});
+// Tutkimusten lista (11.12.2026): /tutkimukset ja etusivun hylly. Rivit
+// ilman tekstiä; jonossa = omistajan pyytämät, joita ei ole vielä kirjoitettu.
+ui.get("/ui/tutkimukset", async (c) => {
+	const [tutkimukset, jono] = await Promise.all([
+		listTutkimukset(c.env.DB),
+		c.env.DB.prepare("SELECT COUNT(*) AS n FROM bookmarks WHERE research_status = 'pyydetty'").first() as Promise<{ n: number } | null>,
+	]);
+	return c.json({ tutkimukset, jonossa: jono?.n ?? 0 });
+});
+// Luettu-merkki on omistajan kuten arvio: reitti on vain täällä istunnon
+// takana, ei /api:ssa eikä MCP:ssä, joten rutiini ei voi asettaa sitä.
+ui.post("/ui/research/:id/luettu", async (c) => {
+	const { luettu } = (await c.req.json().catch(() => ({}))) as { luettu?: boolean };
+	const at = await setLuettu(c.env.DB, c.req.param("id"), luettu !== false);
+	return at === undefined ? c.json({ error: "not found" }, 404) : c.json({ id: c.req.param("id"), luettu_at: at });
 });
 // Konseptit (7.12.2026): X- ja some-tallennukset avattuina kuvineen. Ks.
 // konseptit.ts ja konseptisivut.ts. Kortin teksti on mallin kirjoittamaa
@@ -671,8 +702,7 @@ body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
 #arv button.on{border-color:var(--star);background:var(--star);color:#1a1a1a}
 .sheet .x{display:block;width:100%;min-height:44px;margin-top:14px;border:0;background:none;color:var(--mut);font:600 14px 'DM Sans',sans-serif}
 .tjono{margin:0;padding:10px 0;color:var(--mut);font-size:14px}
-.rrow.tr{padding:9px 0}.rrow.tr span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tlaaj{border:0;background:none;color:var(--acc);font-size:14px;font-weight:600;padding:12px 0 2px;text-align:left}
+.shelf .tkl .tko:first-child{padding-top:2px}.shelf .tkl .tko:last-child{border-bottom:0}
 .pkb{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:var(--soft);color:var(--fg);text-decoration:none;font-size:14.5px}
 .pkb b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .pkb span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -702,13 +732,15 @@ body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
  .shelf .row.books .tw{width:220px}
  .spine{width:110px;height:160px}
  .rrow{font-size:16px}
+ .shelf .tkl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}
+ .shelf .tkl .tko{border-bottom:0;padding-top:2px}
  .pkb{margin:18px 24px 4px}
  .sheet>.sp{top:50%;bottom:auto;transform:translateY(-50%);border-radius:18px;max-width:600px;padding-bottom:20px}
  .sheet>.kp{max-width:680px;max-height:86vh}
 }
 `;
 
-const APP_PAGE = `<!doctype html><html lang="fi"><head><meta charset="utf-8">${ICON_LINKS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="light dark"><title>Lukupino</title><style>${CSS}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet"><style>${HYLLY_CSS}</style></head>
+const APP_PAGE = `<!doctype html><html lang="fi"><head><meta charset="utf-8">${ICON_LINKS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="light dark"><title>Lukupino</title><style>${CSS}</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Literata:opsz,wght@7..72,400&display=swap" rel="stylesheet"><style>${HYLLY_CSS}${TKORTTI_CSS}</style></head>
 <body>
 <header>
  <div class="bar">
@@ -894,10 +926,12 @@ function pkBanneri(q){if(!q)return '';const done=q.n>0&&q.answered===q.n;
  if(done&&Date.now()-new Date(q.feedback_at||q.answered_at||q.created_at).getTime()>3*864e5)return '';
  const st=done?q.right+'/'+q.n+' oikein · '+(q.feedback_at?'palaute valmis':'palaute tulossa'):q.answered?q.answered+'/'+q.n+' vastattu · jatka':q.n+' väitettä · noin '+Math.max(2,Math.round(q.n/3.5))+' min';
  return '<a class="pkb'+(done?'':' open')+'" href="/pistokoe/'+esc(q.id)+'"><b>Pistokoe</b><span>'+esc(q.title)+'</span><em>'+st+'</em></a>'}
-// Tutkimuksia kertyy nopeasti (20.10. jo yksitoista): hyllyssä kolme
-// uusinta, loput Näytä kaikki -napin takana, ettei rivi vie etusivua.
-function tlista(tval,tjono){if(!tval.length)return tjono?'<p class="tjono">Tutkimus valmistuu aamun rutiinissa.</p>':'';const N=3;
- return tval.slice(0,N).map(trow).join('')+(tval.length>N?'<div class="tmore" hidden>'+tval.slice(N).map(trow).join('')+'</div><button type="button" class="tlaaj" data-n="'+tval.length+'" onclick="laajennaT(this)">Näytä kaikki '+tval.length+'</button>':'')}
+// Tutkimukset-hylly (11.12.2026): kolme uusinta korttina (kansi, aihe, ydin,
+// lukuaika), loput omalla sivullaan /tutkimukset. Aiemmin hyllyssä oli kolme
+// otsikkoriviä ja Näytä kaikki -nappi, eikä rivistä nähnyt, mitä tutkimus sanoo.
+${TKORTTI_JS}
+function tlista(tval,tjono){if(!tval.length)return tjono?'<p class="tjono">Tutkimus valmistuu aamun rutiinissa.</p>':'';return tval.slice(0,3).map(tkortti).join('')}
+function totsikko(n,tjono){return (n?'<a href="/tutkimukset">kaikki '+n+'</a>':'')+(tjono?(n?' · ':'')+tjono+' tutkittavana'+purkuNappi():'')}
 // Käynnistä nyt (22.10.2026): rikastusrutiini heti, ks. /ui/purku.
 let PURKU={};
 function purkuNappi(){const v=PURKU.viimeisin;
@@ -907,8 +941,6 @@ async function purku(btn){btn.disabled=true;btn.textContent='Käynnistetään…
  const r=await fetch('/ui/purku',{method:'POST'});const d=await r.json().catch(()=>({}));
  if(!r.ok){btn.disabled=false;btn.textContent='Käynnistä nyt';alert(d.error||'Käynnistys epäonnistui');return}
  PURKU.viimeisin=d;btn.outerHTML=purkuNappi().replace(/^ · /,'')}
-function laajennaT(b){const m=b.previousElementSibling;m.hidden=!m.hidden;b.textContent=m.hidden?'Näytä kaikki '+b.dataset.n:'Näytä vähemmän'}
-function trow(b){return '<a class="rrow tr" href="/tutkimus/'+esc(b.id)+'"><span>'+esc(b.title||b.url)+'</span></a>'}
 // Luettavaa-rivi avaa kortin alapaneeliin (21.10.2026): arvio, tutkimus,
 // poiminta ja Lue ja korosta ilman rullaamista listaan. Kortti haetaan, jos
 // se ei ole listan ladatulla sivulla; paneeli suljetaan taustasta tai ×:stä.
@@ -928,11 +960,11 @@ function ktile(k){return '<a class="ktile" href="/konsepti/'+esc(k.id)+'"><span 
 function shelf(title,count,body,cls){return body?'<section class="shelf"><div class="sh"><h2>'+title+'</h2>'+(count?'<span>'+count+'</span>':'')+'</div><div class="'+(cls||'row')+'">'+body+'</div></section>':''}
 async function loadHylly(){const hy=$('#hylly'),allh=$('#allh');if(query()!==''){hy.innerHTML='';hy.hidden=true;allh.hidden=true;return}
  hy.hidden=false;allh.hidden=false;
- const [kes,kuu,per,hel,lue,tut,pk,pu,ko]=await Promise.all([haeQ('progress:kesken',20),haeQ('has:transcript',12,'desc'),haeQ('rating:0',12,'desc'),haeQ('rating:3',12,'desc'),haeQ('media:artikkeli has:summary',5,'desc'),haeQ('research:any',50,'desc'),fetch('/ui/quiz?limit=1').then(r=>r.ok?r.json():{quizzes:[]}).catch(()=>({quizzes:[]})),fetch('/ui/purku').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('/ui/konseptit?tyyppi=konsepti&limit=12').then(r=>r.ok?r.json():{konseptit:[]}).catch(()=>({konseptit:[]}))]);
+ const [kes,kuu,per,hel,lue,tut,pk,pu,ko]=await Promise.all([haeQ('progress:kesken',20),haeQ('has:transcript',12,'desc'),haeQ('rating:0',12,'desc'),haeQ('rating:3',12,'desc'),haeQ('media:artikkeli has:summary',5,'desc'),fetch('/ui/tutkimukset').then(r=>r.ok?r.json():{tutkimukset:[],jonossa:0}).catch(()=>({tutkimukset:[],jonossa:0})),fetch('/ui/quiz?limit=1').then(r=>r.ok?r.json():{quizzes:[]}).catch(()=>({quizzes:[]})),fetch('/ui/purku').then(r=>r.ok?r.json():{}).catch(()=>({})),fetch('/ui/konseptit?tyyppi=konsepti&limit=12').then(r=>r.ok?r.json():{konseptit:[]}).catch(()=>({konseptit:[]}))]);
  PURKU=pu;
- const tval=tut.filter(b=>b.research_status==='valmis'),tjono=tut.filter(b=>b.research_status==='pyydetty').length;
+ const tval=tut.tutkimukset,tjono=tut.jonossa;
  hy.innerHTML=pkBanneri(pk.quizzes[0])+vkBanneri()+shelf('Kesken',kes.length,kes.map(b=>b.media==='kirja'?spine(b):tile(b)).join(''),'row books')
-  +shelf('Tutkimukset',tjono?tjono+' tutkittavana'+purkuNappi():'',tlista(tval,tjono),'list')
+  +shelf('Tutkimukset',totsikko(tval.length,tjono),tlista(tval,tjono),'list tkl')
   +shelf('Konseptit','<a href="/konseptit">kaikki</a>',ko.konseptit.map(ktile).join(''))
   +shelf('Kuuntele ja katso','',kuu.map(tile).join(''))
   +shelf('Perehdy',per.length,per.map(tile).join(''))
@@ -1072,5 +1104,6 @@ const READER_PAGE = readerPage(CSS);
 const BOOK_PAGE = bookPage(CSS);
 const RESEARCH_PAGE = researchPage(CSS);
 const KONSEPTIT_PAGE = konseptitPage(CSS);
+const TUTKIMUKSET_PAGE = tutkimuksetPage(CSS);
 const KONSEPTI_PAGE = konseptiPage(CSS);
 const QUIZ_PAGE = quizPage(CSS);

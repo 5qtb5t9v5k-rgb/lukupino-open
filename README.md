@@ -48,9 +48,9 @@ jatkaa sitten siitä, mihin jäitte. Ja kun se on epävarma, se kysyy sinulta.
 | | |
 |---|---|
 | 📥 **Tallennus yhdellä eleellä** | iPhonen jakovalikko → *Lukupino* → arvio (★–★★★, *Perehdy* tai *Tutki tämä*). Linkit, kuvat ja PDF:t. |
-| 📚 **Hylly** | Kesken olevat, kuunneltavat, tutkimukset, helmet ja luettavaa yhdellä silmäyksellä. |
+| 📚 **Hylly** | Kesken olevat, kuunneltavat, uusimmat tutkimukset, helmet ja luettavaa yhdellä silmäyksellä. |
 | 🎧 **Litteraatti ja soitin** | Videosta tai podcastista sanatarkka teksti aikaleimoineen; teksti seuraa toistoa, korosta lause poiminnaksi. |
-| 🔎 **Tutkimus** | Jaa numerolla 4, niin aamulla odottaa syventävä tutkimus kaavioineen ja oppimispolkuineen. Jaettavissa PDF:nä. |
+| 🔎 **Tutkimus** | Jaa numerolla 4, niin aamulla odottaa syventävä tutkimus kaavioineen ja oppimispolkuineen. Kortti kertoo ytimen yhdellä lauseella, ja kaikki tutkimukset ovat omalla sivullaan aiheittain. Jaettavissa PDF:nä. |
 | 💡 **Konseptit** | X:n infograafit ja kehikot omaan osioonsa: alkuperäiset kuvat galleriana ja kortti, joka kertoo mistä on kyse, mikä konsepti ja miten sitä kokeilee. Muut some-jutut lyhyesti. |
 | ✅ **Pistokoe** | Sunnuntaisin 12 oikein/väärin-väitettä viikon lukemisista; palaute kertoo, mikä jäi mieleen ja mitä kerrata. |
 | ✍️ **Poiminnat ja kirjamuistio** | Lainauskokoelma, omat oivallukset ja kirjoille oma muistiopohja. |
@@ -58,9 +58,10 @@ jatkaa sitten siitä, mihin jäitte. Ja kun se on epävarma, se kysyy sinulta.
 | 💬 **Claude näkee pinosi** | claude.ai- ja Claude-sovelluksen liitin: *"mitä tallensin tekoälystä tällä viikolla?"* |
 
 <p align="center">
-  <img src="docs/kuvat/tutkimus.png" width="240" alt="Tutkimus">
-  <img src="docs/kuvat/viikko.png" width="240" alt="Viikko mediassa">
-  <img src="docs/kuvat/poiminnat.png" width="240" alt="Poiminnat">
+  <img src="docs/kuvat/tutkimukset.png" width="200" alt="Tutkimukset aiheittain">
+  <img src="docs/kuvat/tutkimus.png" width="200" alt="Tutkimus">
+  <img src="docs/kuvat/viikko.png" width="200" alt="Viikko mediassa">
+  <img src="docs/kuvat/poiminnat.png" width="200" alt="Poiminnat">
 </p>
 
 <p align="center">

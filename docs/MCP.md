@@ -116,6 +116,12 @@ Tämä ei vaadi sinulta mitään: [routines/README.md](../routines/README.md).
 | Konseptit | `get-concept`, `save-concept` |
 | Pistokoe | `list-quizzes`, `get-quiz`, `create-quiz`, `save-quiz-feedback` |
 
+`save-research` ottaa tekstin mukana `ydin` (tutkimuksen johtopäätös yhdellä
+lauseella, enintään 240 merkkiä) ja `nostot` (tasan kolme lausetta: pääväite,
+mekanismi, varaus). Ne näkyvät tutkimuskortissa ja tutkimussivun alussa, ja
+`get-research` palauttaa ne tekstin edellä. Ilman `text`-kenttää ne lisätään
+valmiiseen tutkimukseen.
+
 `search-bookmarks` ymmärtää rajaukset `after: before: list: status: rating:
 media: progress: has:note has:transcript research: konsepti:` (esim. `rating:3
 media:podcast after:2026-10-01`).

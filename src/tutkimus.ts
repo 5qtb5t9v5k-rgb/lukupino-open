@@ -5,11 +5,19 @@
 // valmiin HTML:n (renderMarkdown, research.ts); tämä sivu näyttää sen ja
 // toimii kuten jutun lukunäkymä: valinta → Tallenna poiminnaksi.
 //
+// 11.12.2026: otsikon alla on ydin yhdellä lauseella ja ennen tekstiä laatikko
+// Kolmessa lauseessa (pääväite, mekanismi, varaus), jotta 12–18 minuutin
+// tekstistä saa olennaisen ennen kuin päättää lukea sen. Ne ovat #top:ssa
+// eivätkä #tx:ssä: poiminnan voi tallentaa vain tutkimuksen omasta tekstistä.
+// Lopussa Merkitse luetuksi: omistajan oma merkki, jota automaatio ei kirjoita.
+//
 // Huom: asiakaskoodi on template literalissa, joten siinä ei saa olla
 // kenoviivoja eikä dollari-aaltosulkeita.
 
 import { KYSY_CSS, KYSY_ICON, KYSY_JS } from "./kysy";
 import { ICON_LINKS, ICON_SVG } from "./icon";
+import { AIHEET_CSS, AIHEET_JS } from "./aiheet";
+import { MITAT_JS } from "./tutkimukset";
 
 /** Mermaid-kaaviot: ladataan vain tarvittaessa, värit luetaan .kuva-elementin
  *  --k-*-muuttujista, jotta kaavio noudattaa sivun paletti- ja tummaa teemaa. */
@@ -24,6 +32,7 @@ export function researchPage(css: string): string {
 	return `<!doctype html><html lang="fi"><head><meta charset="utf-8">${ICON_LINKS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="light dark"><title>Tutkimus · Lukupino</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>${css}
+${AIHEET_CSS}
 :root{--hl:rgba(242,201,76,.32);--hll:#d29200}
 @media(prefers-color-scheme:dark){:root{--hl:rgba(242,201,76,.2);--hll:#e3b341}}
 body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
@@ -38,6 +47,20 @@ body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
 .kuva figcaption{font-size:13.5px;line-height:1.45;color:var(--k-mut);margin-top:10px}
 .tu{max-width:700px;margin:0 auto;padding:0 18px 160px}
 .tu .ey{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:22px 0 4px}
+.tu .ey a{color:inherit;text-decoration:none;display:inline-block;padding:8px 0;margin:-8px 0}
+.tu .ey .ai{color:var(--at);font-weight:700}
+.tu .ey .ai i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-right:6px;vertical-align:1px}
+.tu .yd{font-family:Literata,Georgia,serif;font-size:18.5px;line-height:1.45;margin:0 0 12px;text-wrap:pretty;overflow-wrap:anywhere}
+.k3{margin:16px 0 0;padding:14px 16px 6px;border-radius:4px 12px 12px 4px;background:var(--ak);border-left:3px solid var(--ac)}
+.k3 h2{font:700 11px 'DM Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--at);margin:0 0 8px}
+.k3 ol{margin:0;padding-left:22px;font-family:Literata,Georgia,serif;font-size:16px;line-height:1.5}
+.k3 li{margin:0 0 8px;text-wrap:pretty;overflow-wrap:anywhere}
+.k3 li::marker{font-family:'DM Sans',sans-serif;font-weight:700;color:var(--at)}
+.lu{margin:34px 0 0;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:14px}
+.lu .ml{min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--fg);font:700 14px 'DM Sans',sans-serif;padding:0 18px}
+.lu .ml:disabled,.lu .pe:disabled{opacity:.55}
+.lu .ok{color:color-mix(in srgb,var(--star) 62%,var(--fg));font-weight:700}
+.lu .pe{border:0;background:none;color:var(--mut);font:500 13px 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:2px;min-height:44px;padding:0 6px}
 .tu h1{font-family:Literata,Georgia,serif;font-size:26px;line-height:1.22;margin:0 0 8px;font-weight:600;text-wrap:balance;overflow-wrap:anywhere}
 .tu .meta{font-size:13px;color:var(--mut);display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
 .tu .meta a{color:var(--acc)}
@@ -79,15 +102,17 @@ ${KYSY_CSS}
  <a class="brand" href="/" style="color:var(--fg)">← Lukupino</a><span style="flex:1"></span>
  <a class="ico" href="/poiminnat" title="Poiminnat" aria-label="Poiminnat"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 6C6.5 6.6 4.5 9 4.5 12.3V18h5.5v-5.5H7.3c.1-2.2 1.2-3.6 3-4.2L9.5 6zm9 0c-3 .6-5 3-5 6.3V18H19v-5.5h-2.7c.1-2.2 1.2-3.6 3-4.2L18.5 6z"></path></svg></a>
 </div></header>
-<main class="tu"><div id="top"><div class="empty">Ladataan…</div></div><div id="tx"></div></main>
+<main class="tu"><div id="top"><div class="empty">Ladataan…</div></div><div id="tx"></div><div id="loppu"></div></main>
 <div class="save" id="save"><span class="sx" id="sx"></span><button type="button" id="sbtn">Tallenna poiminnaksi</button></div>
 <div class="toast" id="toast"></div>
 <script>
 var KYSY_LAJI='tutkimus';${KYSY_JS}
+${AIHEET_JS}
+${MITAT_JS}
 const id=decodeURIComponent(location.pathname.split('/').pop());
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let B=null,saved=[],pending=null;
+let B=null,saved=[],pending=null,LU=null;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1800)}
 const LBL=['perehdy','kelpaa','hyvä','helmi'];
 function paintRt(){const r=B.rating;$('#rtr').innerHTML='<button type="button" data-r="0" class="'+(r===0?'on':'')+'">Perehdy</button><span class="st">'+[1,2,3].map(n=>'<button type="button" data-r="'+n+'" class="'+(r!=null&&r>=n?'on':'')+'" aria-label="'+n+' / 3">★</button>').join('')+'</span><span class="lb">'+(r==null?'arvioi':LBL[r])+'</span>'}
@@ -98,8 +123,16 @@ function mark(){const qs=saved.map(q=>String(q).toLowerCase().trim()).filter(q=>
   if(!best)continue;const mid=n.splitText(best.i);mid.splitText(best.len);const sp=document.createElement('span');sp.className='hl';mid.parentNode.replaceChild(sp,mid);sp.appendChild(mid)}}
 function head(d){let host='';try{host=new URL(B.url).hostname.replace('www.','')}catch(e){}
  const pv=d.created_at?new Date(d.created_at).toLocaleDateString('fi-FI'):'';
- $('#top').innerHTML='<div class="ey">Tutkimus</div><h1>'+esc(B.title||B.url)+'</h1><div class="meta"><a href="'+esc(B.url)+'" target="_blank" rel="noopener">'+esc(host||'lähde')+'</a><button type="button" class="kysy" onclick="kysy(B)" title="Avaa Claude-keskustelu tästä lähteestä">${KYSY_ICON}Kysy Claudelta</button>'+(pv?'<span>tutkittu '+pv+'</span>':'')+'<span id="np">'+saved.length+' poimintaa</span>'+(d.html?'<a href="/tutkimus/'+encodeURIComponent(id)+'/jaa">Jaa PDF:nä</a>':'')+'</div><div class="rtr" id="rtr"></div>';
+ const an=aiheNimi(B.lists),ac=aihe(B.lists),mi=d.html?mitat(d):'';
+ // Ydin ja nostot ovat mallin kirjoittamaa tekstiä: aina esc()-funktion läpi.
+ $('#top').innerHTML='<div class="ey '+ac+'"><a href="/tutkimukset">Tutkimukset</a>'+(an?' · <span class="ai"><i></i>'+esc(an)+'</span>':'')+'</div><h1>'+esc(B.title||B.url)+'</h1>'+(d.html&&d.ydin?'<p class="yd">'+esc(d.ydin)+'</p>':'')+'<div class="meta">'+(mi?'<span>'+mi+'</span>':'')+'<a href="'+esc(B.url)+'" target="_blank" rel="noopener">'+esc(host||'lähde')+'</a><button type="button" class="kysy" onclick="kysy(B)" title="Avaa Claude-keskustelu tästä lähteestä">${KYSY_ICON}Kysy Claudelta</button>'+(pv?'<span>tutkittu '+pv+'</span>':'')+'<span id="np">'+saved.length+' poimintaa</span>'+(d.html?'<a href="/tutkimus/'+encodeURIComponent(id)+'/jaa">Jaa PDF:nä</a>':'')+'</div><div class="rtr" id="rtr"></div>'
+ +(d.html&&d.nostot&&d.nostot.length?'<section class="k3 '+ac+'" aria-label="Kolmessa lauseessa"><h2>Kolmessa lauseessa</h2><ol>'+d.nostot.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ol></section>':'');
  paintRt()}
+// Luettu-merkki (11.12.2026): näytetään vasta palvelimen vastauksen jälkeen,
+// jotta sivu ei väitä luetuksi sellaista, mikä ei tallentunut.
+function paintLu(){const p=LU?new Date(LU):null;$('#loppu').innerHTML='<div class="lu">'+(p?'<span class="ok">✓ Luettu '+p.getDate()+'.'+(p.getMonth()+1)+'.</span><button type="button" class="pe" data-l="0">peru</button>':'<button type="button" class="ml" data-l="1">Merkitse luetuksi</button>')+'</div>'}
+async function luettu(b){b.disabled=true;const r=await fetch('/ui/research/'+encodeURIComponent(id)+'/luettu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({luettu:b.dataset.l==='1'})}).catch(()=>null);
+ if(!r||!r.ok){b.disabled=false;toast('Merkintä ei tallentunut');return}LU=(await r.json()).luettu_at;paintLu()}
 async function pyyda(on){const r=await fetch('/ui/bookmark/'+encodeURIComponent(id)+'/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request:on})});
  if(!r.ok){toast('Ei onnistunut');return}B.research_status=(await r.json()).research_status;tila()}
 function tila(d){const st=B.research_status;
@@ -110,7 +143,7 @@ async function load(){const r=await fetch('/ui/research/'+encodeURIComponent(id)
  if(r.status===401){location.href='/login';return}
  if(!r.ok){$('#top').innerHTML='<div class="empty">Tallennusta ei löytynyt.</div>';return}
  const d=await r.json();B=d.bookmark;saved=d.quotes.map(q=>q.text);document.title='Tutkimus: '+(B.title||'')+' · Lukupino';head(d);
- if(d.html){$('#tx').innerHTML=d.html;mark();polku();kaaviot()}else tila(d)}
+ if(d.html){$('#tx').innerHTML=d.html;LU=d.luettu_at||null;paintLu();mark();polku();kaaviot()}else tila(d)}
 // Oppimispolun linkit pinoon yhdellä napautuksella (20.10.2026). Arvio
 // Perehdy, joten suositus odottaa Perehdy-hyllyssä.
 // Mermaid-kaaviot piirretään vasta, kun tutkimuksessa on sellainen.
@@ -120,6 +153,7 @@ function polku(){const h=[...document.querySelectorAll('#tx h2')].find(x=>x.text
 async function pinoon(b){b.disabled=true;const r=await fetch('/ui/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:b.dataset.u,rating:0})});
  if(!r.ok){b.disabled=false;toast('Lisäys epäonnistui');return}const d=await r.json();b.textContent=d.created?'✓ pinossa':'✓ oli jo pinossa';toast(d.created?'Lisätty Perehdy-hyllyyn':'Oli jo pinossa')}
 $('#tx').addEventListener('click',e=>{const t=e.target;if(t.id==='peru')pyyda(false);else if(t.id==='uusi')pyyda(true);else if(t.classList&&t.classList.contains('pin'))pinoon(t)});
+$('#loppu').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-l]');if(b)luettu(b)});
 $('#top').addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#rtr button');if(!b)return;const n=Number(b.dataset.r);const old=B.rating;B.rating=old===n?null:n;paintRt();
  const r=await fetch('/ui/bookmark/'+encodeURIComponent(id)+'/rating',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rating:B.rating})});
  if(!r.ok){B.rating=old;paintRt();toast('Arvio ei tallentunut');return}B.rating=(await r.json()).rating;paintRt()});

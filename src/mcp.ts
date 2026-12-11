@@ -6,7 +6,7 @@ import { z } from "zod";
 import { Db, KIRJA_OSIOT, MEDIA, PROGRESS, parseRating, parseSavedDate, type Bookmark, type Status } from "./db";
 import { deleteBookmark, enrichInBackground } from "./api";
 import { getTranscript } from "./transcripts";
-import { MAX_RESEARCH, getResearch, markResearchFailed, putResearch, requestResearch } from "./research";
+import { MAX_RESEARCH, MAX_YDIN as MAX_TUTKIMUS_YDIN, getResearch, markResearchFailed, putResearch, requestResearch, setYdin, tarkistaYdin } from "./research";
 import { addQuote, syncQuotesFromNote } from "./quotes";
 import { KONSEPTI_TYYPIT, MAX_KONSEPTI, MAX_NIMI, MAX_YDIN, getKonsepti, putKonsepti, tarkistaKonsepti } from "./konseptit";
 import { MAX_FEEDBACK, MAX_ITEMS, QUIZ_KINDS, QUIZ_VIEWS, createQuiz, getQuiz, listQuizzes, putFeedback } from "./pistokoe";
@@ -359,7 +359,8 @@ export function registerTools(server: McpServer, env: Env, ctx: ExecutionContext
 			const r = await getResearch(env.DB, bookmarkId);
 			if (b.research_status === "ei-onnistu") return text(`Research for "${b.title}" could not be done: ${r?.note ?? "no reason recorded"}`);
 			if (!r || !r.text) return text(`No research for "${b.title}" yet${b.research_status === "pyydetty" ? " (requested, waiting)" : ""}.`);
-			return text(`# Research: ${b.title ?? b.url}\n${HOST}/tutkimus/${b.id}\n\n${r.text}`);
+			const ydin = r.ydin ? `\nCore: ${r.ydin}${r.nostot ? "\nIn three sentences:\n" + r.nostot.map((n, i) => `${i + 1}. ${n}`).join("\n") : ""}\n` : "\n(No core sentence yet: add one with save-research ydin + nostot.)\n";
+			return text(`# Research: ${b.title ?? b.url}\n${HOST}/tutkimus/${b.id}\n${ydin}\n${r.text}`);
 		},
 	);
 
@@ -375,16 +376,31 @@ export function registerTools(server: McpServer, env: Env, ctx: ExecutionContext
 
 	server.tool(
 		"save-research",
-		"Save a finished research report (markdown, follow skills/lukupino-tutki/SKILL.md) and mark it ready; replaces an earlier one. If the research could not be done, pass failedReason instead of text. Never invent sources: every link must have been fetched.",
+		"Save a finished research report (markdown, follow skills/lukupino-tutki/SKILL.md) and mark it ready; replaces an earlier one. Always pass ydin and nostot with the text: they are what the owner sees on the research card and at the top of the report. To add them to an existing report, pass ydin and nostot without text. If the research could not be done, pass failedReason instead. Never invent sources: every link must have been fetched.",
 		{
 			bookmarkId: z.string(),
 			text: z.string().max(MAX_RESEARCH).optional(),
+			ydin: z.string().max(MAX_TUTKIMUS_YDIN).optional().describe("The conclusion in one Finnish sentence (aim for under 160 characters): what was found, not what the report is about. No markdown, no references to the owner's own saves."),
+			nostot: z
+				.array(z.string().max(MAX_TUTKIMUS_YDIN))
+				.length(3)
+				.optional()
+				.describe("Exactly three Finnish sentences: 1) the main claim or finding, 2) the most important mechanism, evidence or consequence, 3) the caveat: what not to trust or what is unknown. Required with ydin."),
 			failedReason: z.string().optional().describe("Why no report could be written, e.g. the content could not be fetched"),
 		},
-		async ({ bookmarkId, text: md, failedReason }) => {
+		async ({ bookmarkId, text: md, ydin, nostot, failedReason }) => {
 			if (failedReason) return text((await markResearchFailed(env.DB, bookmarkId, failedReason)) ? "Marked: research could not be done." : `Not found: ${bookmarkId}`);
-			if (!md?.trim()) return text("Give text or failedReason.");
-			return text((await putResearch(env.DB, bookmarkId, md.trim())) ? `Saved (${md.trim().length} chars): ${HOST}/tutkimus/${bookmarkId}` : `Not found: ${bookmarkId}`);
+			const y = tarkistaYdin({ ydin, nostot });
+			if (y && "error" in y) return text(`Not saved: ${y.error}`);
+			if (!md?.trim()) {
+				if (!y) return text("Give text (with ydin and nostot), ydin and nostot alone, or failedReason.");
+				return text((await setYdin(env.DB, bookmarkId, y)) ? `Core sentence and three takeaways saved: ${HOST}/tutkimus/${bookmarkId}` : `No finished research for ${bookmarkId}`);
+			}
+			return text(
+				(await putResearch(env.DB, bookmarkId, md.trim(), y))
+					? `Saved (${md.trim().length} chars${y ? ", with core sentence" : "; core sentence missing: add ydin and nostot"}): ${HOST}/tutkimus/${bookmarkId}`
+					: `Not found: ${bookmarkId}`,
+			);
 		},
 	);
 

@@ -5,6 +5,12 @@
 //
 // Tila on kirjanmerkillä (research_status): NULL → pyydetty → valmis, tai
 // ei-onnistu syineen. Arvio (0–3) ei muutu: "4" on toimeksianto, ei arvosana.
+//
+// Ydin ja kolme nostoa (migraatio 0016, 11.12.2026): valmiita tutkimuksia oli
+// 83, mutta kortista ei nähnyt, mitä tutkimus sanoo. Skilli kirjoittaa
+// ytimen (yksi lause) ja kolme nostoa; palvelin laskee sanamäärän ja kuvien
+// määrän tallennettaessa, jottei lista /tutkimukset koske teksteihin.
+// luettu_at on omistajan merkki ja kirjoitetaan vain /ui-reitistä.
 
 import { nowIso } from "./db";
 
@@ -18,16 +24,80 @@ export function wantsResearch(v: unknown): boolean {
 	return Number(String(v ?? "").trim()) === RESEARCH_RATING;
 }
 
+/** Ytimen ja yhden noston enimmäispituus merkkeinä. */
+export const MAX_YDIN = 240;
+
 export interface Research {
 	bookmark_id: string;
 	text: string;
 	note: string | null;
 	created_at: string;
+	/** Johtopäätös yhdellä lauseella; null, jos skilli ei ole kirjoittanut sitä. */
+	ydin: string | null;
+	/** Tasan kolme lausetta tai null. */
+	nostot: string[] | null;
+	/** Leipätekstin sanamäärä ilman kuvalohkoja; null ennen migraatiota 0016 tallennetuilla. */
+	sanoja: number | null;
+	kuvia: number | null;
+	/** Omistajan merkki: milloin luettu. */
+	luettu_at: string | null;
+}
+
+function parseNostot(raw: unknown): string[] | null {
+	try {
+		const v = JSON.parse(String(raw ?? ""));
+		return Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === "string") ? (v as string[]) : null;
+	} catch {
+		return null;
+	}
 }
 
 export async function getResearch(d1: D1Database, bookmarkId: string): Promise<Research | null> {
-	const r = await d1.prepare("SELECT * FROM research WHERE bookmark_id = ?").bind(bookmarkId).first();
-	return (r as unknown as Research) ?? null;
+	const r = (await d1.prepare("SELECT * FROM research WHERE bookmark_id = ?").bind(bookmarkId).first()) as Record<string, unknown> | null;
+	if (!r) return null;
+	return {
+		bookmark_id: r.bookmark_id as string,
+		text: r.text as string,
+		note: (r.note as string) ?? null,
+		created_at: r.created_at as string,
+		ydin: (r.ydin as string) ?? null,
+		nostot: parseNostot(r.nostot_json),
+		sanoja: (r.sanoja as number) ?? null,
+		kuvia: (r.kuvia as number) ?? null,
+		luettu_at: (r.luettu_at as string) ?? null,
+	};
+}
+
+export type YdinInput = { ydin?: unknown; nostot?: unknown };
+export type Ydin = { ydin: string; nostot: [string, string, string] };
+
+/**
+ * Ydin ja nostot kulkevat yhdessä: molemmat tai ei kumpaakaan. Palauttaa
+ * null, jos kumpaakaan ei annettu, virheen suomeksi tai siivotut arvot.
+ */
+export function tarkistaYdin(i: YdinInput): { error: string } | Ydin | null {
+	if (i.ydin == null && i.nostot == null) return null;
+	const siisti = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
+	const ydin = siisti(i.ydin);
+	if (!ydin || ydin.length > MAX_YDIN) return { error: `ydin puuttuu tai on yli ${MAX_YDIN} merkkiä` };
+	if (!Array.isArray(i.nostot) || i.nostot.length !== 3) return { error: "nostot: anna tasan kolme lausetta taulukkona" };
+	const nostot = i.nostot.map(siisti);
+	if (nostot.some((n) => !n || n.length > MAX_YDIN)) return { error: `nostot: jokainen lause on 1–${MAX_YDIN} merkkiä` };
+	return { ydin, nostot: nostot as [string, string, string] };
+}
+
+/**
+ * Sanat ilman kuvalohkoja (SVG:n koodi ei ole luettavaa) ja kuvalohkojen
+ * määrä. Lukuaika lasketaan sanoista (150 sanaa/min, skillin oma mitta).
+ */
+export function laskeMitat(text: string): { sanoja: number; kuvia: number } {
+	let kuvia = 0;
+	const ilman = text.replace(/\r\n?/g, "\n").replace(/^```(?:svg|mermaid)\b[^\n]*\n[\s\S]*?^```[ \t]*$/gm, () => {
+		kuvia++;
+		return "";
+	});
+	const sanoja = ilman.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+	return { sanoja, kuvia };
 }
 
 /**
@@ -46,20 +116,138 @@ export async function requestResearch(d1: D1Database, bookmarkId: string, on: bo
 	return next;
 }
 
-/** Tallenna tai korvaa; tila valmiiksi. False, jos kirjanmerkkiä ei ole. */
-export async function putResearch(d1: D1Database, bookmarkId: string, text: string): Promise<boolean> {
+/**
+ * Tallenna tai korvaa; tila valmiiksi. False, jos kirjanmerkkiä ei ole.
+ * Uusi teksti nollaa ytimen, nostot ja luettu-merkin, ellei uusia anneta:
+ * vanha tiivistelmä ei saa jäädä uuden tekstin päälle.
+ */
+export async function putResearch(d1: D1Database, bookmarkId: string, text: string, y: Ydin | null = null): Promise<boolean> {
 	const exists = await d1.prepare("SELECT 1 FROM bookmarks WHERE id = ?").bind(bookmarkId).first();
 	if (!exists) return false;
+	const m = laskeMitat(text);
 	await d1.batch([
 		d1
 			.prepare(
-				`INSERT INTO research (bookmark_id, text, note, created_at) VALUES (?, ?, NULL, ?)
-				 ON CONFLICT(bookmark_id) DO UPDATE SET text = excluded.text, note = NULL, created_at = excluded.created_at`,
+				`INSERT INTO research (bookmark_id, text, note, created_at, ydin, nostot_json, sanoja, kuvia, luettu_at) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, NULL)
+				 ON CONFLICT(bookmark_id) DO UPDATE SET text = excluded.text, note = NULL, created_at = excluded.created_at,
+				   ydin = excluded.ydin, nostot_json = excluded.nostot_json, sanoja = excluded.sanoja, kuvia = excluded.kuvia, luettu_at = NULL`,
 			)
-			.bind(bookmarkId, text, nowIso()),
+			.bind(bookmarkId, text, nowIso(), y?.ydin ?? null, y ? JSON.stringify(y.nostot) : null, m.sanoja, m.kuvia),
 		d1.prepare("UPDATE bookmarks SET research_status = 'valmis' WHERE id = ?").bind(bookmarkId),
 	]);
 	return true;
+}
+
+/**
+ * Täydennä valmiin tutkimuksen ydin ja nostot (täydennysajo, korjaus). Laskee
+ * samalla mitat, jos tutkimus on tallennettu ennen migraatiota 0016.
+ * False, jos valmista tutkimusta ei ole.
+ */
+export async function setYdin(d1: D1Database, bookmarkId: string, y: Ydin): Promise<boolean> {
+	const r = (await d1
+		.prepare("SELECT r.text FROM research r JOIN bookmarks b ON b.id = r.bookmark_id WHERE r.bookmark_id = ? AND b.research_status = 'valmis' AND r.text != ''")
+		.bind(bookmarkId)
+		.first()) as { text: string } | null;
+	if (!r) return false;
+	const m = laskeMitat(r.text);
+	await d1.prepare("UPDATE research SET ydin = ?, nostot_json = ?, sanoja = ?, kuvia = ? WHERE bookmark_id = ?").bind(y.ydin, JSON.stringify(y.nostot), m.sanoja, m.kuvia, bookmarkId).run();
+	return true;
+}
+
+/** Omistajan luettu-merkki. Palauttaa uuden arvon, tai undefined jos tutkimusta ei ole. */
+export async function setLuettu(d1: D1Database, bookmarkId: string, luettu: boolean): Promise<string | null | undefined> {
+	const at = luettu ? nowIso() : null;
+	const r = await d1.prepare("UPDATE research SET luettu_at = ? WHERE bookmark_id = ? AND text != ''").bind(at, bookmarkId).run();
+	return r.meta.changes ? at : undefined;
+}
+
+// --- Lista: /tutkimukset, etusivun hylly ja täydennysjono ---
+
+export interface TutkimusRivi {
+	id: string;
+	title: string | null;
+	url: string;
+	lists: string[];
+	rating: number | null;
+	media: string | null;
+	saved_at: string;
+	/** Milloin tutkimus kirjoitettiin. */
+	created_at: string;
+	ydin: string | null;
+	/** Varapolku, kun ydin puuttuu: Mistä on kyse -osion ensimmäinen virke. */
+	alku: string | null;
+	sanoja: number | null;
+	kuvia: number | null;
+	luettu_at: string | null;
+}
+
+/** Kappaleen ensimmäinen virke ilman markdown-merkkejä, enintään 200 merkkiä. */
+export function ensimmainenVirke(raw: string | null): string | null {
+	if (!raw) return null;
+	// Kuvalohkot (```svg, ```mermaid) pois ennen kuin kappale valitaan. Jos osio
+	// alkaa kuvalla, kortin varatekstiksi tuli muuten SVG:n lähdekoodia
+	// [havaittu katselmoinnissa 11.12.2026]. Lohko, jonka loppu ei mahdu listan
+	// 600 merkin ikkunaan, vie mukanaan kaiken jälkeensä: silloin ei varatekstiä.
+	const rivit: string[] = [];
+	let lohkossa = false;
+	for (const r of raw.replace(/\r\n?/g, "\n").split("\n")) {
+		if (r.trimStart().startsWith("```")) lohkossa = !lohkossa;
+		else if (!lohkossa) rivit.push(r);
+	}
+	const kappale = rivit.join("\n").trim().split(/\n\s*\n/)[0].replace(/\n/g, " ");
+	const t = kappale
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+		.replace(/[*_`]+/g, "")
+		.replace(/\s+/g, " ")
+		.trim();
+	if (!t || t.startsWith("#")) return null;
+	// Virke päättyy pisteeseen, jota seuraa iso alkukirjain tai kappaleen loppu;
+	// vähintään 20 merkkiä, jottei "Johtopäätös edellä." jää yksin.
+	const m = /^(.{20,200}?[.!?])(?=\s+[A-ZÅÄÖ"”(]|\s*$)/.exec(t);
+	if (m) return m[1];
+	return t.length > 200 ? t.slice(0, 199).trimEnd() + "…" : t;
+}
+
+/**
+ * Valmiit tutkimukset uusin ensin, ilman tekstiä. SQLite leikkaa varapolun
+ * alun itse, joten Worker ei käy tekstejä läpi (10 ms suoritinaikaa).
+ */
+export async function listTutkimukset(d1: D1Database, opts: { ilmanYdinta?: boolean; limit?: number } = {}): Promise<TutkimusRivi[]> {
+	const limit = Math.min(Math.max(Number(opts.limit) || 500, 1), 500);
+	const rows = await d1
+		.prepare(
+			`SELECT b.id, b.title, b.url, b.lists_json, b.rating, b.media, b.saved_at, r.created_at, r.ydin, r.sanoja, r.kuvia, r.luettu_at,
+			        CASE WHEN r.ydin IS NULL AND instr(r.text, '## Mistä on kyse') > 0 THEN substr(r.text, instr(r.text, '## Mistä on kyse') + 16, 600) END AS alku
+			 FROM research r JOIN bookmarks b ON b.id = r.bookmark_id
+			 WHERE b.research_status = 'valmis' AND r.text != '' ${opts.ilmanYdinta ? "AND r.ydin IS NULL" : ""}
+			 ORDER BY r.created_at DESC LIMIT ?`,
+		)
+		.bind(limit)
+		.all();
+	return (rows.results as Record<string, unknown>[]).map((r) => {
+		let lists: string[] = [];
+		try {
+			const v = JSON.parse(String(r.lists_json ?? "[]"));
+			if (Array.isArray(v)) lists = v.filter((x) => typeof x === "string");
+		} catch {
+			/* tyhjä lista */
+		}
+		return {
+			id: r.id as string,
+			title: (r.title as string) ?? null,
+			url: r.url as string,
+			lists,
+			rating: (r.rating as number) ?? null,
+			media: (r.media as string) ?? null,
+			saved_at: r.saved_at as string,
+			created_at: r.created_at as string,
+			ydin: (r.ydin as string) ?? null,
+			alku: ensimmainenVirke((r.alku as string) ?? null),
+			sanoja: (r.sanoja as number) ?? null,
+			kuvia: (r.kuvia as number) ?? null,
+			luettu_at: (r.luettu_at as string) ?? null,
+		};
+	});
 }
 
 /** Ei onnistunut (sisältöä ei saatu, aihe liian ohut): syy talteen, jono ei ota uudelleen. */

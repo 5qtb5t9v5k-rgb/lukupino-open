@@ -12,6 +12,7 @@
 import { KYSY_CSS, KYSY_ICON, KYSY_JS } from "./kysy";
 import { ICON_LINKS } from "./icon";
 import { KAAVIOT_JS } from "./tutkimus";
+import { AIHEET_CSS, AIHEET_JS } from "./aiheet";
 
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">`;
 
@@ -21,13 +22,12 @@ const HEAD_BAR = `<header><div class="bar">
  <a class="ico" href="/poiminnat" title="Poiminnat" aria-label="Poiminnat"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 6C6.5 6.6 4.5 9 4.5 12.3V18h5.5v-5.5H7.3c.1-2.2 1.2-3.6 3-4.2L9.5 6zm9 0c-3 .6-5 3-5 6.3V18H19v-5.5h-2.7c.1-2.2 1.2-3.6 3-4.2L18.5 6z"></path></svg></a>
 </div></header>`;
 
-/** Teeman väri ensimmäisen listan mukaan: tekstikansi ja pieni merkki. */
-const TEEMAT_CSS = `
-.t-ai{--tk:#e6edfd;--tt:#1d3f9e}.t-tj{--tk:#fbeed6;--tt:#7a4a00}.t-yr{--tk:#e0f1e6;--tt:#14553a}.t-aj{--tk:#eee5f8;--tt:#55307e}.t-ta{--tk:#e2f1f1;--tt:#0f5354}.t-mu{--tk:#efebe3;--tt:#4b463d}
-@media(prefers-color-scheme:dark){.t-ai{--tk:#1b2541;--tt:#a9c1ff}.t-tj{--tk:#352812;--tt:#f2c26b}.t-yr{--tk:#14301f;--tt:#8fd6ad}.t-aj{--tk:#291f39;--tt:#cfb3f3}.t-ta{--tk:#123030;--tt:#8ed4d3}.t-mu{--tk:#25231f;--tt:#d2cbbd}}`;
+// Aiheen väri ensimmäisen listan mukaan: tekstikansi ja pieni merkki. Värit
+// ovat yhteiset tutkimusten kanssa (aiheet.ts, 11.12.2026), jotta aiheella on
+// yksi väri koko sovelluksessa.
+const TEEMAT_CSS = AIHEET_CSS;
 
-const TEEMA_JS = `function teema(ls){const l=(ls&&ls[0])||'';if(!l)return 't-mu';const T={'AI & agentit':'t-ai','Tuotejohtaminen':'t-tj','Yrittäjyys & GTM':'t-yr','Ajattelu & tuottavuus':'t-aj','Talous':'t-ta'};if(T[l])return T[l];
- let h=0;for(const c of l)h=(h*31+c.charCodeAt(0))|0;return ['t-ai','t-tj','t-yr','t-aj','t-ta'][Math.abs(h)%5]}
+const TEEMA_JS = `${AIHEET_JS}
 function kuka(u){try{const x=new URL(u,location.href);if(/(^|[.])(x|twitter)[.]com$/.test(x.hostname)){const h=x.pathname.split('/')[1];return h?'@'+h:'X'}if(x.pathname.indexOf('/file/')===0)return 'oma tallennus';return x.hostname.replace('www.','')}catch(e){return ''}}
 function pvm(s){try{return new Date(s).toLocaleDateString('fi-FI',{day:'numeric',month:'numeric'})}catch(e){return ''}}`;
 
@@ -52,13 +52,13 @@ body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
 .kv{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
 .kv img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .kv .n{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}
-.kv.tx{display:flex;flex-direction:column;justify-content:space-between;padding:14px;background:var(--tk);color:var(--tt);border-color:transparent}
+.kv.tx{display:flex;flex-direction:column;justify-content:space-between;padding:14px;background:var(--ak);color:var(--at);border-color:transparent}
 .kv.tx small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;opacity:.75}
 .kv.tx span{font-family:Literata,Georgia,serif;font-size:19px;line-height:1.22;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .kt{font-weight:700;font-size:15px;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere}
 .ky{font-size:13px;line-height:1.42;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .km{font-size:11.5px;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.km i{font-style:normal;width:8px;height:8px;border-radius:50%;background:var(--tt);display:inline-block}
+.km i{font-style:normal;width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
 .km b{color:var(--star);font-weight:600}
 .lyh{margin-top:40px}
 .lyh h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:24px;margin:0 0 4px}
@@ -87,7 +87,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 ${TEEMA_JS}
 let K=[],valittu='';
 function kortti(k){const kansi=k.kansi?'<img src="'+esc(k.kansi)+'" loading="lazy" alt="">'+(k.kuvia>1?'<span class="n">'+k.kuvia+' kuvaa</span>':''):'<small>Konsepti</small><span>'+esc(k.nimi)+'</span>';
- return '<a class="kc '+teema(k.lists)+'" href="/konsepti/'+encodeURIComponent(k.id)+'"><div class="kv'+(k.kansi?'':' tx')+'">'+kansi+'</div><div class="kt">'+esc(k.nimi)+'</div><div class="ky">'+esc(k.ydin)+'</div><div class="km"><i></i>'+esc(kuka(k.url))+' · '+pvm(k.saved_at)+(k.rating>0?' <b>'+'★'.repeat(k.rating)+'</b>':'')+'</div></a>'}
+ return '<a class="kc '+aihe(k.lists)+'" href="/konsepti/'+encodeURIComponent(k.id)+'"><div class="kv'+(k.kansi?'':' tx')+'">'+kansi+'</div><div class="kt">'+esc(k.nimi)+'</div><div class="ky">'+esc(k.ydin)+'</div><div class="km"><i></i>'+esc(kuka(k.url))+' · '+pvm(k.saved_at)+(k.rating>0?' <b>'+'★'.repeat(k.rating)+'</b>':'')+'</div></a>'}
 function rivi(k){return '<a class="ly" href="/konsepti/'+encodeURIComponent(k.id)+'"><div><b>'+esc(k.nimi)+'</b><span>'+esc(k.ydin)+'</span><em>'+esc(kuka(k.url))+' · '+pvm(k.saved_at)+'</em></div>'+(k.kansi?'<img src="'+esc(k.kansi)+'" loading="lazy" alt="">':'')+'</a>'}
 function piirra(){const nak=K.filter(k=>!valittu||(k.lists||[]).indexOf(valittu)>=0);
  const ko=nak.filter(k=>k.tyyppi==='konsepti'),ly=nak.filter(k=>k.tyyppi==='lyhyt');
@@ -116,7 +116,7 @@ ${TEEMAT_CSS}
 body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
 .k1{max-width:720px;margin:0 auto;padding:0 18px 160px}
 .k1 .ey{display:flex;gap:8px;align-items:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:22px 0 6px}
-.k1 .ey i{font-style:normal;padding:3px 8px;border-radius:999px;background:var(--tk);color:var(--tt);letter-spacing:.08em;font-weight:700}
+.k1 .ey i{font-style:normal;padding:3px 8px;border-radius:999px;background:var(--ak);color:var(--at);letter-spacing:.08em;font-weight:700}
 .k1 h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:32px;line-height:1.12;margin:0 0 10px;text-wrap:balance;overflow-wrap:anywhere}
 .k1 .yd{font-family:Literata,Georgia,serif;font-size:18.5px;line-height:1.55;margin:0 0 12px;text-wrap:pretty}
 .k1 .meta{font-size:13px;color:var(--mut);display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
@@ -195,7 +195,7 @@ function mark(){const qs=saved.map(q=>String(q).toLowerCase().trim()).filter(q=>
  for(const n of nodes){if(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('figure'))continue;const L=n.nodeValue.toLowerCase();let best=null;for(const q of qs){const i=L.indexOf(q);if(i>=0&&(!best||i<best.i))best={i,len:q.length}}
   if(!best)continue;const mid=n.splitText(best.i);mid.splitText(best.len);const sp=document.createElement('span');sp.className='hl';mid.parentNode.replaceChild(sp,mid);sp.appendChild(mid)}}
 function head(){const k=D.konsepti,lyh=k&&k.tyyppi==='lyhyt';const lista=(B.lists&&B.lists[0])||'';
- document.body.className=teema(B.lists)+(lyh?' lyhyt':'');
+ document.body.className=aihe(B.lists)+(lyh?' lyhyt':'');
  $('#top').innerHTML='<div class="ey"><i>'+(lyh?'Lyhyesti':'Konsepti')+'</i>'+esc(lista)+'</div><h1>'+esc(k?k.nimi:(B.title||B.url))+'</h1>'+(k?'<p class="yd">'+esc(k.ydin)+'</p>':'')
   +'<div class="meta"><a href="'+esc(B.url)+'" target="_blank" rel="noopener">'+esc(kuka(B.url)||'lähde')+'</a><span>tallennettu '+pvm(B.saved_at)+'</span><button type="button" class="kysy" onclick="kysy(B)" title="Avaa Claude-keskustelu tästä lähteestä">${KYSY_ICON}Kysy Claudelta</button></div><div class="rtr" id="rtr"></div>';
  paintRt()}

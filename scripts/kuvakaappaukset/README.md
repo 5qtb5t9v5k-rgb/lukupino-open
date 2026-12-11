@@ -6,8 +6,9 @@ Kaikki ajetaan paikallisesti: skriptit kieltäytyvät muusta osoitteesta kuin
 
 | Tiedosto | Mitä tekee |
 |---|---|
-| `demo.json` | Kuvitteellinen demoaineisto: 21 tallennusta, kolme litteraattia, poiminnat ja pistokoe |
-| `tutkimus-ebbinghaus.md` | Demon valmis tutkimus kuvineen (SVG `--k-*`-väreillä) |
+| `demo.json` | Kuvitteellinen demoaineisto: 22 tallennusta, kolme litteraattia, poiminnat ja pistokoe |
+| `tutkimus-ebbinghaus.md` | Demon pisin tutkimus kuvineen (SVG `--k-*`-väreillä) |
+| `tutkimukset.json` | Demon tutkimukset: ydin ja kolme nostoa, kuusi lyhyttä tekstiä eri aiheista ja yksi ilman ydintä ja listaa (11.12.2026) |
 | `konseptit.json`, `konseptit/*.svg` | Konseptit-osion demo: kuvitteelliset X-tallennukset, niiden infograafit ja kortit (7.12.2026) |
 | `seed.mjs` | Tyhjentää paikallisen kannan ja kylvää demoaineiston |
 | `kaappaa.mjs` | Ottaa kuvat Playwrightilla ja tallentaa ne `docs/kuvat/` |
@@ -55,12 +56,15 @@ sitä. Ilman verkkoa sivut piirtyvät varafonteilla.
 3. `POST /api/update`: mediatyyppi, lukutila, kansikuva, Omin sanoin
    (myös Kirjamuistio) ja litteraattien kortti (AIHEET + POIMINNAT, joista
    Worker tekee poiminnat).
-4. `POST /api/transcript`, `POST /api/research` (yksi valmis, yksi jonossa),
+4. `POST /api/transcript`, `POST /api/research` (seitsemän valmista ytimineen ja nostoineen, yksi jonossa),
    omat poiminnat `POST /api/quotes`, korostukset ja tähdet `/ui/quotes`-reiteillä
    evästeellä, pistokoe `POST /api/quiz` ja neljä vastausta `/ui/quiz/:id/answer`.
-5. Siirtää poimintojen, tutkimuksen ja pistokokeen luontiajat kohdeviikolle
-   SQL:llä (`--local`). Rajapinta merkitsee ne aina luoduksi nyt, mutta
-   Viikko mediassa laskee ne viikon ajalta.
+5. Siirtää poimintojen, tutkimusten ja pistokokeen luontiajat SQL:llä
+   (`--local`): poiminnat ja pistokoe kohdeviikolle, tutkimukset
+   `tutkimukset.json`:n aikoihin usealle kuukaudelle. Rajapinta merkitsee ne
+   aina luoduksi nyt, mutta Viikko mediassa laskee ne viikon ajalta ja
+   Tutkimukset-sivu ryhmittelee ne kuukausittain. Lyhyiden demotekstien
+   sanamäärä asetetaan samalla, jotta kortin lukuaika näyttää oikealta.
 
 Ajat ovat suhteessa ajohetkeen: `"viikko": 0` on viimeisin päättynyt viikko
 (ma–su, Helsingin aikaa), `-1` sitä edellinen ja `1` kuluva. Kuvat näyttävät
@@ -74,7 +78,9 @@ siis aina tuoreilta, ja `viikko.png` on aina demon kohdeviikko.
 | `kortti.png` | Kortti alapaneelissa (arvio, tila, toiminnot, Tutkimus-linkki) |
 | `litteraatti.png` | `/litteraatti/<id>` ensimmäiseen korostukseen asti |
 | `lue.png` | `/lue/<id>` korostuksineen |
-| `tutkimus.png` | `/tutkimus/<id>` kuvaan asti |
+| `tutkimus.png` | `/tutkimus/<id>` kuvaan asti: ydin, *Kolmessa lauseessa* ja ensimmäinen kuva |
+| `tutkimukset.png` | `/tutkimukset`: aihesirut ja neljä ensimmäistä korttia |
+| `konseptit.png` · `konsepti.png` | `/konseptit` ja `/konsepti/<id>` |
 | `pistokoe.png` | `/pistokoe/<id>`, viides väite vastattuna |
 | `viikko.png` | `/viikko/<ma>` kolme ruutua vierekkäin |
 | `poiminnat.png` | `/poiminnat` |

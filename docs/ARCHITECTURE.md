@@ -149,6 +149,11 @@ erDiagram
   research {
     text bookmark_id PK
     text text "markdown, 1–5 kuvaa"
+    text ydin "johtopäätös yhdellä lauseella"
+    text nostot_json "kolme lausetta"
+    int sanoja "ilman kuvalohkoja"
+    int kuvia
+    text luettu_at "vain omistajan istunto kirjoittaa"
   }
   konseptit {
     text bookmark_id PK
@@ -186,7 +191,7 @@ vain migraatioista (`migrations/`); odotettu lista on `src/asennus.ts`:ssä.
 | Reitti | Mitä | Auth |
 |---|---|---|
 | `GET /` | Hylly ja kaikki tallennukset | eväste |
-| `/lue/<id>` · `/litteraatti/<id>` · `/kirja/<id>` · `/tutkimus/<id>` · `/konseptit` · `/konsepti/<id>` · `/pistokoe/<id>` · `/poiminnat` · `/viikko` | Lukunäkymä, soitin, kirjamuistio, tutkimus, konseptit, koe, poiminnat, viikkokooste | eväste |
+| `/lue/<id>` · `/litteraatti/<id>` · `/kirja/<id>` · `/tutkimukset` · `/tutkimus/<id>` · `/konseptit` · `/konsepti/<id>` · `/pistokoe/<id>` · `/poiminnat` · `/viikko` | Lukunäkymä, soitin, kirjamuistio, tutkimukset, tutkimus, konseptit, koe, poiminnat, viikkokooste | eväste |
 | `GET/POST /api/add` · `POST /api/upload` | Tallennus pikakomennosta (linkki / tiedostot) | `CAPTURE_TOKEN` |
 | `POST /api/update` · `/api/enrich` · `/api/import` · `GET /api/export` · `/api/lists` · `/api/stats` | Rikastus, migraatio, varmuuskopio | `CAPTURE_TOKEN` |
 | `/api/transcript` · `/api/research` · `/api/konsepti` · `/api/bookmark/<id>/files` · `/api/quiz` · `/api/quotes` | Rutiinien kirjoitukset | `CAPTURE_TOKEN` tai `ROUTINE_TOKEN` |
