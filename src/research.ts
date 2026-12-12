@@ -13,6 +13,7 @@
 // luettu_at on omistajan merkki ja kirjoitetaan vain /ui-reitistä.
 
 import { nowIso } from "./db";
+import { VARIT } from "./teema";
 
 export const RESEARCH_STATUS = ["pyydetty", "valmis", "ei-onnistu"] as const;
 export type ResearchStatus = (typeof RESEARCH_STATUS)[number];
@@ -313,10 +314,13 @@ export function sanitizeSvg(raw: string): string | null {
 // mitään, vaikka siivous päästäisi jotain läpi (auditointi 7.11.2026). Kuvan
 // sisällä sivun CSS-muuttujat eivät toimi, joten --k-*-värit korvataan tässä
 // paletin arvoilla: vaalea ja tumma versio <picture>-elementissä, tulosteeseen
-// vain vaalea. Arvot = ui.ts:n CSS (--fg, --mut, --line, --card, --soft, --acc).
+// vain vaalea. Arvot tulevat teemasta (teema.ts: --fg, --mut, --line, --card,
+// --soft, --acc), jotta kuva ja sivu eivät voi ajautua erilleen (11.12.2026:
+// kuvissa oli vielä sininen, kun sivu oli jo havunvihreä).
+const kuvaPaletti = (v: (typeof VARIT)["vaalea"], r: string): Record<string, string> => ({ fg: v.fg, mut: v.mut, line: v.line, bg: v.card, soft: v.soft, acc: v.acc, r });
 const PALETTI: Record<"vaalea" | "tumma", Record<string, string>> = {
-	vaalea: { fg: "#1a1a1a", mut: "#6b6b6b", line: "#e6e2da", bg: "#ffffff", soft: "#f1eee7", acc: "#0b5fff", r: "#b8420e" },
-	tumma: { fg: "#ececec", mut: "#9a9a9a", line: "#2a2a2a", bg: "#181818", soft: "#1e1e1e", acc: "#6ea0ff", r: "#f08a52" },
+	vaalea: kuvaPaletti(VARIT.vaalea, "#b8420e"),
+	tumma: kuvaPaletti(VARIT.tumma, "#f08a52"),
 };
 
 function svgKuvaksi(svg: string, p: Record<string, string>): string {

@@ -15,6 +15,12 @@ Niiden ehdot koskevat vain kyseisiä osia.
    Corporation. Lisenssi: Apache License 2.0
    (http://www.apache.org/licenses/LICENSE-2.0), teksti tiedostossa itsessään.
 
+Kiitokset (ei sisälly ohjelmaan):
+
+   Käyttöliittymän auditoinnissa 11.12.2026 käytettiin tarkistuslistana
+   unslop-skilliä (https://github.com/heydamir/unslop, Damir Sokolovsky,
+   CC BY 4.0). Sen tekstiä tai koodia ei ole kopioitu tähän repoon.
+
 --- MIT-lisenssi (kohta 1) ---
 
 MIT License

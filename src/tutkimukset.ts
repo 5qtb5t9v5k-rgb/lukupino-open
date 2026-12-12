@@ -19,6 +19,8 @@
 // kenoviivoja eikä dollari-aaltosulkeita.
 
 import { AIHEET_CSS, AIHEET_JS } from "./aiheet";
+import { FONTIT } from "./teema";
+import { alanavi, ylapalkki } from "./kuori";
 import { ICON_LINKS } from "./icon";
 
 /**
@@ -28,18 +30,18 @@ import { ICON_LINKS } from "./icon";
  */
 export const TKORTTI_CSS = `${AIHEET_CSS}
 .tko{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg)}
-.tkk{display:block;width:64px;aspect-ratio:4/5;border-radius:3px 8px 8px 3px;background:var(--ab);overflow:hidden;box-shadow:inset 4px 0 0 rgba(0,0,0,.18),0 1px 4px rgba(0,0,0,.16)}
+.tkk{display:block;width:64px;aspect-ratio:4/5;border-radius:2px 8px 8px 2px;background:var(--ab);overflow:hidden;box-shadow:inset 4px 0 0 rgba(0,0,0,.18),0 1px 4px rgba(0,0,0,.16)}
 .tkk svg{display:block;width:100%;height:100%}
 .tkb{display:block;min-width:0}
-.tka{display:flex;align-items:center;gap:6px;font:700 10.5px/1.3 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--at)}
+.tka{display:flex;align-items:center;gap:6px;font:700 11px/1.3 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--at)}
 .tka i{width:7px;height:7px;border-radius:50%;background:var(--ac);flex:0 0 auto}
-.tkt{font:700 16px/1.25 'DM Sans',sans-serif;margin-top:4px;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.tky{font:400 14.5px/1.45 Literata,Georgia,serif;margin-top:4px;text-wrap:pretty;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tkt{font:700 16px/1.25 var(--f-ui);margin-top:4px;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tky{font:400 14.5px/1.45 var(--f-read);margin-top:4px;text-wrap:pretty;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .tky.alku{color:var(--mut)}
-.tkm{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font:400 12px/1.4 'DM Sans',sans-serif;color:var(--mut);margin-top:7px}
+.tkm{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font:400 12px/1.4 var(--f-ui);color:var(--mut);margin-top:7px}
 .tkm b{font-weight:700;font-size:11px;letter-spacing:.04em;padding:1px 7px;border-radius:999px;background:var(--ak);color:var(--at)}
-.tkm b.lu{background:none;padding:0;color:color-mix(in srgb,var(--star) 62%,var(--fg));letter-spacing:0;font-size:12px}
-.tkm em{font-style:normal;color:var(--star);letter-spacing:.05em}
+.tkm b.lu{background:none;padding:0;color:var(--star-ink);letter-spacing:0;font-size:12px}
+.tkm em{font-style:normal;color:var(--star-ink);letter-spacing:.05em}
 a.tko:hover .tkt{text-decoration:underline;text-underline-offset:2px}`;
 
 /**
@@ -76,42 +78,35 @@ function tkortti(t){const an=aiheNimi(t.lists),uusi=!t.luettu_at&&Date.now()-new
  +(t.ydin?'<span class="tky">'+esc(t.ydin)+'</span>':t.alku?'<span class="tky alku">'+esc(t.alku)+'</span>':'')
  +'<span class="tkm">'+(m?'<span>'+m+'</span>':'')+(uusi?'<b>Uusi</b>':'')+(t.luettu_at?'<b class="lu">✓ Luettu</b>':'')+(t.rating>0?'<em>'+'★'.repeat(t.rating)+'</em>':'')+'</span></span></a>'}`;
 
-const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">`;
-
-const HEAD_BAR = `<header><div class="bar">
- <a class="brand" href="/" style="color:var(--fg)">← Lukupino</a><span style="flex:1"></span>
- <a class="ico" href="/konseptit" title="Konseptit" aria-label="Konseptit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"></path><path d="M12 3a6 6 0 0 0-3.6 10.8c.8.6 1.1 1.4 1.1 2.2h5c0-.8.3-1.6 1.1-2.2A6 6 0 0 0 12 3z"></path></svg></a>
- <a class="ico" href="/poiminnat" title="Poiminnat" aria-label="Poiminnat"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 6C6.5 6.6 4.5 9 4.5 12.3V18h5.5v-5.5H7.3c.1-2.2 1.2-3.6 3-4.2L9.5 6zm9 0c-3 .6-5 3-5 6.3V18H19v-5.5h-2.7c.1-2.2 1.2-3.6 3-4.2L18.5 6z"></path></svg></a>
-</div></header>`;
 
 export function tutkimuksetPage(css: string): string {
 	return `<!doctype html><html lang="fi"><head><meta charset="utf-8">${ICON_LINKS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="light dark"><title>Tutkimukset · Lukupino</title>
-${FONTS}
+${FONTIT}
 <style>${css}
 ${TKORTTI_CSS}
-body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
 .bar{max-width:1180px}
 .tl{max-width:1180px;margin:0 auto;padding:0 16px 80px}
-.tl .ey{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:22px 0 2px}
-.tl h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:34px;line-height:1.1;margin:0 0 6px}
+.tl h1{font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.1;margin:20px 0 6px}
+.bar{max-width:1180px}
 .tl .lead{font-size:15px;line-height:1.5;color:var(--mut);margin:0 0 14px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 6px;padding:0 16px 4px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:500 13px 'DM Sans',sans-serif;padding:0 12px;white-space:nowrap}
+.chips button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:500 13px var(--f-ui);padding:0 12px;white-space:nowrap}
 .chips button i{width:8px;height:8px;border-radius:50%;background:var(--ac)}
 .chips button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.chips button em{font-style:normal;opacity:.6}
+.chips button em{font-style:normal;color:var(--mut)}
+.chips button.on em{color:inherit;opacity:.8}
 @media(hover:hover) and (pointer:fine){.chips{flex-wrap:wrap;overflow-x:visible}}
-.kk{font:700 11.5px/1.3 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:26px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.kk{font:700 11px/1.3 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:26px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .tkg{display:grid;grid-template-columns:minmax(0,1fr);column-gap:36px}
 @media(min-width:760px){.tl{padding:0 24px 80px}.bar{padding-left:24px;padding-right:24px}.chips{margin:0 -24px 6px;padding:0 24px 4px}.tl h1{font-size:42px}.tkg{grid-template-columns:repeat(2,minmax(0,1fr))}.tko{grid-template-columns:72px minmax(0,1fr);gap:16px}.tkk{width:72px}}
 @media(min-width:1180px){.tkg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .empty{color:var(--mut);padding:40px 0;text-align:center;line-height:1.5}
 </style></head>
-<body>
-${HEAD_BAR}
+<body class="navi">
+${ylapalkki("opit")}
 <main class="tl">
-<div class="ey">Lukupino</div>
+${alanavi("opit", "tutkimukset")}
 <h1>Tutkimukset</h1>
 <p class="lead" id="lead">&nbsp;</p>
 <div class="chips" id="chips"></div>

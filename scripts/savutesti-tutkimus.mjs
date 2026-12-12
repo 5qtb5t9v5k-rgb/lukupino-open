@@ -8,7 +8,7 @@
 //   node scripts/savutesti-tutkimus.mjs            kaikki ryhmät
 //   node scripts/savutesti-tutkimus.mjs rest ui    vain nämä (rest, ui, sivu, korvaus, selain)
 //
-// Ryhmä selain avaa tutkimussivun, etusivun ja /tutkimukset-sivun
+// Ryhmä selain avaa tutkimussivun, etusivun, kirjaston ja /tutkimukset-sivun
 // Chromiumissa (Playwright, sama kuin scripts/kuvakaappaukset/) ja painaa nappeja.
 //
 // Testi luo oman tallennuksensa ja poistaa sen lopuksi.
@@ -284,9 +284,10 @@ try {
 			const odotettuKortti = { alku: "Ensimmäinen virke kertoo asian linkillä.", aihe: "Tutkimus", display: "grid", kansi: 64, leveaSivu: false };
 			try {
 				await ui(`/ui/bookmark/${toinen}/research`, { method: "POST", body: { request: true } });
-				await sivu.goto(`${OSOITE}/`, { waitUntil: "domcontentloaded" });
+				// Lista on Kirjastossa (11.12.2026); hyllyt jäivät etusivulle.
+				await sivu.goto(`${OSOITE}/kirjasto`, { waitUntil: "domcontentloaded" });
 				await sivu.waitForSelector(`.ft[data-id="${toinen}"]`);
-				await testi("etusivu: Tutkittavana-nappi on samanlainen nappi kuin viereiset", async () => {
+				await testi("kirjasto: Tutkittavana-nappi on samanlainen nappi kuin viereiset", async () => {
 					const n = await sivu.evaluate((bid) => {
 						const ft = document.querySelector(`.ft[data-id="${bid}"]`);
 						const mitta = (b) => ({ teksti: b.textContent, display: getComputedStyle(b).display, korkeus: b.offsetHeight, alareuna: getComputedStyle(b).borderBottomStyle });
@@ -298,6 +299,7 @@ try {
 					assert.deepEqual({ ...n.tutki, teksti: "" }, { ...n.kysy, teksti: "" });
 				});
 				await testi("etusivu: hyllyn kortti ilman ydintä näyttää tekstin alun, listaton aiheena Tutkimus", async () => {
+					await sivu.goto(`${OSOITE}/`, { waitUntil: "domcontentloaded" });
 					await sivu.waitForSelector(`#hylly a[href="/tutkimus/${id}"]`);
 					assert.deepEqual(await kortinTila(`#hylly a[href="/tutkimus/${id}"]`), odotettuKortti);
 				});

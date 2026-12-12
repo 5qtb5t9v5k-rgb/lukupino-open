@@ -190,7 +190,7 @@ vain migraatioista (`migrations/`); odotettu lista on `src/asennus.ts`:ssä.
 
 | Reitti | Mitä | Auth |
 |---|---|---|
-| `GET /` | Hylly ja kaikki tallennukset | eväste |
+| `GET /` · `GET /kirjasto` | Tänään (hyllyt) ja Kirjasto (kaikki tallennukset suodattimineen): sama sivu kahdessa tilassa | eväste |
 | `/lue/<id>` · `/litteraatti/<id>` · `/kirja/<id>` · `/tutkimukset` · `/tutkimus/<id>` · `/konseptit` · `/konsepti/<id>` · `/pistokoe/<id>` · `/poiminnat` · `/viikko` | Lukunäkymä, soitin, kirjamuistio, tutkimukset, tutkimus, konseptit, koe, poiminnat, viikkokooste | eväste |
 | `GET/POST /api/add` · `POST /api/upload` | Tallennus pikakomennosta (linkki / tiedostot) | `CAPTURE_TOKEN` |
 | `POST /api/update` · `/api/enrich` · `/api/import` · `GET /api/export` · `/api/lists` · `/api/stats` | Rikastus, migraatio, varmuuskopio | `CAPTURE_TOKEN` |
@@ -224,4 +224,6 @@ päivässä) on näistä kaukana.
 | **Arvio 0 = Perehdy** | "Palaa tähän" on päätös, ei laatu; se ei saa sekoittua arvioimattomiin. |
 | **Litteraatti tehdään kerran** | Ensin koko litteraatti, sitten tiivistelmä tekstistä: video tai ääni luetaan vain kerran, ja hinta putoaa murto-osaan. |
 | **Gemini RECITATION ei kierretä** | Tekijänoikeussuodattimen kiertäminen ei kuulu tähän työkaluun. Tiivistelmä ja aiheet riittävät. |
+| **Yksi teema, yksi kuori** | Värit, fontit ja perustyylit ovat `src/teema.ts`:ssä ja otsake navigaatioineen `src/kuori.ts`:ssä; jokainen sivu tuo ne. 11.12.2026 asti sivuilla oli viisi värisarjaa ja viisi verkkofonttia, koska jokainen oli tehty eri aikaan omana merkkijononaan. Sivut ovat yhä TS-merkkijonoja ilman käännösvaihetta. |
+| **Tänään ja Kirjasto ovat sama sivu** | `/` ja `/kirjasto` palauttavat saman sivun eri `body`-luokalla, ja haku tai lisäys Tänään-sivulla vaihtaa tilan lataamatta sivua. Yksi skripti ja yksi korttien piirto, ei kahta ylläpidettävää listaa. |
 | **`/asennus` ja `/asennus.json`** | Asennuksen virheet ovat kirjoitusvirheitä. Sivu näyttää asennuksen omat tarkat osoitteet ja kertoo agentille koneluettavasti, mikä puuttuu. |

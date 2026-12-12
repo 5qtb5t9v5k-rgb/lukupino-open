@@ -11,7 +11,8 @@ Lukupino is a personal reading inbox: one Cloudflare Worker (TypeScript, Hono) w
 |---|---|
 | `src/index.ts` | Entry: routing, OAuth provider, MCP Durable Object, bearer path for Claude Code |
 | `src/api.ts` | `/api/*` — capture, update, import/export, transcripts, research, quiz (bearer `CAPTURE_TOKEN`) |
-| `src/ui.ts` | Web UI shell, login, `/ui/*` JSON routes (session cookie) |
+| `src/ui.ts` | Web UI shell (`/` Tänään and `/kirjasto` are one page in two states), login, `/ui/*` JSON routes (session cookie) |
+| `src/teema.ts`, `kuori.ts`, `kieli.ts` | One look for every page: colour and font tokens and base CSS (`TEEMA_CSS`, `FONTIT`, `VARIT`, book-spine palette `SELKA_JS`); the header with named navigation and back links (`ylapalkki`, `paluupalkki`, `alanavi`); Finnish singular/plural (`kpl`, `KPL_JS`). Pages import these and never define their own colours, fonts or header |
 | `src/mcp.ts` | MCP tools (names mirror Karakeep's) |
 | `src/asennus.ts` | `/asennus` + `/asennus.json` self-check; **expected migrations list** |
 | `src/db.ts` | D1 access, types, media/rating/progress parsing |
@@ -28,6 +29,7 @@ Lukupino is a personal reading inbox: one Cloudflare Worker (TypeScript, Hono) w
 | `docs/` | Human docs + `kuvat/` screenshots |
 | `scripts/kuvakaappaukset/` | Reproducible demo data + screenshots for docs |
 | `scripts/savutesti-tutkimus.mjs` | Smoke test for research: REST, `/ui/*`, pages and a Playwright pass over `/`, `/tutkimukset` and `/tutkimus/:id`. Local dev server only |
+| `scripts/savutesti-ilme.mjs` | Smoke test for the look: a Playwright pass over every page checking theme tokens, fonts, contrast, navigation, cards without dropdowns and the audit polish (icons, radii, touch targets, focus ring, plurals). Groups: `teema`, `kuori`, `kortti`, `viimeistely`, `katselmus`. Local dev server only |
 
 ## Commands
 
@@ -38,6 +40,7 @@ cp .dev.vars.example .dev.vars     # local secrets (gitignored)
 npx wrangler d1 migrations apply DB --local
 npx wrangler dev --local           # http://localhost:8788
 node scripts/savutesti-tutkimus.mjs  # research smoke test against that server (refuses any other host); run it when you touch research
+node scripts/savutesti-ilme.mjs      # look smoke test (theme, navigation, cards, polish); run it when you touch any page's HTML or CSS
 npx wrangler deploy                # production (owner's account)
 npx wrangler d1 migrations apply DB --remote
 ```
@@ -64,7 +67,7 @@ Local dev serves the UI and REST API. **MCP tools do not register locally** (the
 - **New secret or var:** declare it in `worker-configuration.d.ts` (optional with `?`) → `.dev.vars.example` → `PAKOLLISET` or `VALINNAISET` in `src/asennus.ts` → `docs/INFRA.md` table → CHANGELOG **Toimenpide**.
 - **New MCP tool:** `src/mcp.ts`; describe arguments precisely (agents read them); list it in `docs/KAYTTO.md` (MCP section) and the tool table in `docs/MCP.md`. Links in tool output use `HOST` (set per request), never a hard-coded domain.
 - **New route:** pick the auth first (session / bearer / public) and mount it in `src/index.ts`. Public routes need a reason written next to them.
-- **UI change:** run `scripts/kuvakaappaukset/` and replace the affected images in `docs/kuvat/`.
+- **UI change:** use the tokens in `src/teema.ts` (no literal colours, fonts or one-off radii in a page) and the header from `src/kuori.ts`; run `node scripts/savutesti-ilme.mjs`; then run `scripts/kuvakaappaukset/` and replace the affected images in `docs/kuvat/`. Page HTML, CSS and client JS live in TS template literals: no backslashes and no `${` in client code.
 - **New skill env var or routine step:** update `routines/README.md` table and `skills/litteroi/SKILL.md` *Vaatimukset* if relevant.
 
 ## Documentation rules (owner's working method)

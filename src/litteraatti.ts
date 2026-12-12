@@ -17,73 +17,70 @@
 
 import { KYSY_CSS, KYSY_ICON, KYSY_JS } from "./kysy";
 import { ICON_LINKS } from "./icon";
+import { FONTIT } from "./teema";
+import { KPL_JS } from "./kieli";
+import { POIMINNAT_LINKKI, paluupalkki } from "./kuori";
 
 export function transcriptPage(css: string): string {
-	return `<!doctype html><html lang="fi"><head><meta charset="utf-8">${ICON_LINKS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="dark"><title>Litteraatti · Lukupino</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+	return `<!doctype html><html lang="fi" class="tumma"><head><meta charset="utf-8">${ICON_LINKS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="dark"><title>Litteraatti · Lukupino</title>
+${FONTIT}
 <style>${css}
-:root{--bg:#0f1012;--fg:#ececea;--mut:#9a9ca3;--line:#23252a;--soft:#17181b;--card:#17181b;--acc:#5b8cff;--star:#f2c94c;--ok:#34d399}
-body{font-family:Manrope,-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
-.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.mono{font-variant-numeric:tabular-nums}
 .lt{max-width:760px;margin:0 auto;padding:0 16px 160px}
-.lt h1{font-size:20px;line-height:1.3;margin:14px 0 6px;letter-spacing:-.01em;text-wrap:pretty;font-weight:700}
+.lt h1{font-size:20px;line-height:1.3;margin:14px 0 6px;text-wrap:pretty;font-weight:700}
 .lt .meta{font-size:13px;color:var(--mut);display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
 .lt .meta a{color:var(--acc)}
 .pl{position:sticky;top:57px;z-index:3;background:var(--bg);padding:10px 0 8px;margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--line)}
-.pl .scr{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#24262b}
+.pl .scr{position:relative;width:100%;border-radius:12px;overflow:hidden;background:var(--soft)}
 .pl .scr.yt{aspect-ratio:16/9;max-height:34vh}
 .pl .scr.yt iframe,.pl .scr.yt>div{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pl .scr.sp{height:152px;background:transparent}
 .pl .ctl{display:flex;gap:8px;margin-top:8px}
-.pl .ctl button{min-height:40px;border-radius:10px;border:1px solid #34363c;background:var(--soft);color:var(--fg);font:600 13px Manrope,sans-serif;padding:0 12px;white-space:nowrap}
+.pl .ctl button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--fg);font:600 13px var(--f-ui);padding:0 12px;white-space:nowrap}
 .pl .ctl button.on{border-color:var(--acc);color:var(--acc)}
-.pl .ctl .poimi{flex:1;background:var(--star);color:#1a1a1a;border:0}
+.pl .ctl .poimi{flex:1;background:var(--star);color:#16221c;border:0}
 .pl .now{font-size:12px;color:var(--mut);margin-top:6px;display:flex;justify-content:space-between}
 .lt details.ch{margin:12px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .lt details.ch summary{padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
 .lt details.ch summary::-webkit-details-marker{display:none}
 .lt .chl{padding:0 6px 8px}
 .lt .chl button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;font-size:14px;line-height:1.35;color:var(--fg)}
-.lt .chl button:hover{background:#202227}
-.lt .chl .t{color:var(--acc);font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:58px;font-family:'JetBrains Mono',monospace;font-size:12px}
+.lt .chl button:hover{background:var(--soft)}
+.lt .chl .t{color:var(--acc);font-variant-numeric:tabular-nums;flex:0 0 auto;min-width:58px;font-size:12px}
 .fbar{padding:10px 0 4px;display:flex;gap:6px;align-items:center}
 .fbar .search{flex:1}
 .fbar input[type=search]{background:var(--soft);border-color:var(--line);color:var(--fg)}
 .fbar .n{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
 .fbar .ico{border-color:var(--line);width:36px;height:36px;color:var(--fg)}
-.p{margin:0;padding:12px 10px;margin:0 -10px;border-radius:10px;font-size:16.5px;line-height:1.62;color:#b9bbc1;scroll-margin-top:45vh;transition:background .25s,color .25s}
-.p .h{display:flex;gap:8px;align-items:baseline;font-size:11.5px;margin-bottom:3px}
-.p .ts{color:var(--mut);text-decoration:none;font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace;cursor:pointer;background:none;border:0;padding:0;font-size:11.5px}
+.p{margin:0;padding:12px 10px;margin:0 -10px;border-radius:10px;font-family:var(--f-read);font-size:17px;line-height:1.65;color:color-mix(in srgb,var(--fg) 80%,var(--bg));scroll-margin-top:45vh;transition:background .25s var(--ease),color .25s var(--ease)}
+.p .h{font-family:var(--f-ui);display:flex;gap:8px;align-items:baseline;font-size:11.5px;margin-bottom:3px}
+.p .ts{color:var(--mut);text-decoration:none;font-variant-numeric:tabular-nums;cursor:pointer;background:none;border:0;padding:0;font-size:11.5px}
 .p .ts:hover{color:var(--acc)}
 .p .who{font-weight:700;color:var(--mut);letter-spacing:.01em}
 .p .tx{text-wrap:pretty;-webkit-user-select:text;user-select:text}
-.p.now{background:#1a1c21;color:#fff}
+.p.now{background:var(--card);color:var(--fg)}
 .p.now .ts{color:var(--acc)}
 .p.ad{font-size:12px;color:var(--mut);text-align:center;padding:14px 0}
 .p.flash{animation:fl 1.6s ease-out}
-@keyframes fl{0%{background:rgba(91,140,255,.22)}100%{background:transparent}}
-mark{background:rgba(242,201,76,.45);color:inherit;border-radius:3px}
-mark.cur{background:var(--star);color:#000}
-.hl{background:rgba(242,201,76,.18);box-shadow:inset 0 -2px 0 var(--star);border-radius:2px}
-.save{position:fixed;left:12px;right:12px;max-width:560px;margin:0 auto;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;align-items:center;background:#fff;color:#111;border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);transform:translateY(calc(100% + 40px + env(safe-area-inset-bottom)));visibility:hidden;transition:transform .18s ease-out,visibility 0s linear .18s}
-.save.show{transform:none;visibility:visible;transition:transform .18s ease-out}
+@keyframes fl{0%{background:color-mix(in srgb,var(--acc) 24%,transparent)}100%{background:transparent}}
+mark{background:color-mix(in srgb,var(--star) 45%,transparent);color:inherit;border-radius:2px}
+mark.cur{background:var(--star);color:#16221c}
+.save{position:fixed;left:12px;right:12px;max-width:560px;margin:0 auto;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;align-items:center;background:var(--pri);color:var(--on-pri);border-radius:12px;padding:8px 8px 8px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);transform:translateY(calc(100% + 40px + env(safe-area-inset-bottom)));visibility:hidden;transition:transform .18s var(--ease),visibility 0s linear .18s}
+.save.show{transform:none;visibility:visible;transition:transform .18s var(--ease)}
 .save .sx{flex:1;min-width:0;font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.save button{flex:0 0 auto;min-height:44px;border:0;border-radius:10px;padding:0 14px;font-size:14px;font-weight:700;background:var(--star);color:#1a1a1a;white-space:nowrap}
+.save button{flex:0 0 auto;min-height:44px;border:0;border-radius:10px;padding:0 14px;font-size:14px;font-weight:700;background:var(--star);color:#16221c;white-space:nowrap}
 .rtr{display:flex;align-items:center;gap:6px;margin:10px 0 2px;flex-wrap:wrap}
-.rtr button{min-height:36px;border-radius:999px;border:1px solid #34363c;background:var(--soft);color:var(--mut);font:600 13px Manrope,sans-serif;padding:0 12px}
+.rtr button{min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--mut);font:600 13px var(--f-ui);padding:0 12px}
 .rtr .st button{font-size:17px;padding:0 9px;line-height:1}
 .rtr button.on{border-color:var(--star);color:var(--star)}
 .rtr .lb{font-size:12px;color:var(--mut);margin-left:4px}
-.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#fff;color:#111;font-size:13.5px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s;z-index:6;pointer-events:none}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:13.5px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s var(--ease);z-index:6;pointer-events:none}
 .toast.show{opacity:1}
 .empty{color:var(--mut);padding:40px 0;text-align:center}
 ${KYSY_CSS}
 </style></head>
 <body>
-<header><div class="bar">
- <a class="brand" href="/" style="color:var(--fg)">← Lukupino</a><span style="flex:1"></span>
- <a class="ico" href="/poiminnat" title="Poiminnat" aria-label="Poiminnat"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 6C6.5 6.6 4.5 9 4.5 12.3V18h5.5v-5.5H7.3c.1-2.2 1.2-3.6 3-4.2L9.5 6zm9 0c-3 .6-5 3-5 6.3V18H19v-5.5h-2.7c.1-2.2 1.2-3.6 3-4.2L18.5 6z"></path></svg></a>
-</div></header>
+${paluupalkki("Lukupino", "/", POIMINNAT_LINKKI)}
 <div class="lt">
  <div class="pl" id="pl" hidden>
   <div class="scr" id="scr"><div id="player"></div></div>
@@ -96,16 +93,17 @@ ${KYSY_CSS}
  </div>
  <div id="top"><div class="empty">Ladataan…</div></div>
  <div class="fbar" id="fbar" hidden>
-  <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.3-4.3"></path></svg><input id="q" type="search" placeholder="Hae litteraatista" aria-label="Hae litteraatista" autocomplete="off" enterkeyhint="search"></div>
+  <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.3-4.3"></path></svg><input id="q" type="search" placeholder="Hae litteraatista" aria-label="Hae litteraatista" autocomplete="off" enterkeyhint="search"></div>
   <span class="n" id="n"></span>
-  <button class="ico" id="nx" type="button" title="Seuraava osuma" aria-label="Seuraava osuma"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+  <button class="ico" id="nx" type="button" title="Seuraava osuma" aria-label="Seuraava osuma"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
  </div>
  <div id="tx"></div>
 </div>
 <div class="save" id="save"><span class="sx" id="sx"></span><button type="button" id="sbtn">Tallenna poiminnaksi</button></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 var KYSY_LAJI='litteraatti';${KYSY_JS}
+${KPL_JS}
 const NL=String.fromCharCode(10);
 const id=decodeURIComponent(location.pathname.split('/').pop());
 const $=s=>document.querySelector(s);
@@ -209,7 +207,7 @@ async function load(){const r=await fetch('/ui/transcript/'+encodeURIComponent(i
  if(!r.ok){$('#top').innerHTML='<div class="empty">Litteraattia ei löytynyt.</div>';return}
  const d=await r.json();B=d.bookmark;P=parse(d.text);saved=d.quotes.map(q=>q.text);document.title=(B.title||'Litteraatti')+' · Lukupino';
  const ch=chapters(B.note);const min=Math.max(1,Math.round(d.words/230));let host='';try{host=new URL(B.url).hostname.replace('www.','')}catch(e){}
- $('#top').innerHTML='<h1>'+esc(B.title||B.url)+'</h1><div class="meta"><a href="'+esc(B.url)+'" target="_blank" rel="noopener">'+esc(host)+'</a><button type="button" class="kysy" onclick="kysy(B)" title="Avaa Claude-keskustelu tästä lähteestä">${KYSY_ICON}Kysy Claudelta</button><span>'+d.words.toLocaleString('fi-FI')+' sanaa · noin '+min+' min luettavaa</span><span>'+saved.length+' poimintaa</span></div><div class="rtr" id="rtr"></div>'
+ $('#top').innerHTML='<h1>'+esc(B.title||B.url)+'</h1><div class="meta"><a href="'+esc(B.url)+'" target="_blank" rel="noopener">'+esc(host)+'</a><button type="button" class="kysy" onclick="kysy(B)" title="Avaa Claude-keskustelu tästä lähteestä">${KYSY_ICON}Kysy Claudelta</button><span>'+d.words.toLocaleString('fi-FI')+' sanaa · noin '+min+' min luettavaa</span><span>'+kpl(saved.length,'poiminta','poimintaa')+'</span></div><div class="rtr" id="rtr"></div>'
   +(ch.length?'<details class="ch"><summary>Aiheet ('+ch.length+')</summary><div class="chl">'+ch.map(c=>'<button type="button" data-s="'+c.s+'"><span class="t">'+esc(c.ts)+'</span><span>'+esc(c.t)+'</span></button>').join('')+'</div></details>':'');
  $('#top').querySelectorAll('.chl button').forEach(b=>b.onclick=()=>{const s=Number(b.dataset.s);seek(s);jump(s)});
  paintRt();$('#fbar').hidden=false;render();
@@ -225,7 +223,7 @@ let hideT;
 function paintPoimi(){$('#poimi').textContent=pending?'Tallenna valinta':'Poimi kappale'}
 document.addEventListener('selectionchange',()=>{const s=getSelection();const t=s&&!s.isCollapsed?s.toString().replace(/ +/g,' ').trim():'';
  const el=s&&s.anchorNode?(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement):null;const p=el&&el.closest?el.closest('#tx .p'):null;
- if(t.length>=8&&p){clearTimeout(hideT);const i=Number(p.dataset.i);pending={text:t.split(NL).join(' '),p:P[i]};$('#sx').textContent='“'+pending.text+'”';$('#save').classList.add('show');paintPoimi()}
+ if(t.length>=8&&p){clearTimeout(hideT);const i=Number(p.dataset.i);pending={text:t.split(NL).join(' '),p:P[i]};$('#sx').textContent='”'+pending.text+'”';$('#save').classList.add('show');paintPoimi()}
  else{clearTimeout(hideT);hideT=setTimeout(()=>{pending=null;$('#save').classList.remove('show');paintPoimi()},350)}});
 async function saveSel(){if(!pending)return;const q=pending;pending=null;$('#save').classList.remove('show');paintPoimi();
  const r=await fetch('/ui/quotes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:q.text,bookmarkId:id,who:q.p&&q.p.who||null,at:q.p&&q.p.ts||null,kind:'korostus'})});

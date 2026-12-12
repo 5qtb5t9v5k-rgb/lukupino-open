@@ -14,6 +14,7 @@ Esimerkkien `https://<osoitteesi>` on oman asennuksesi osoite, esim.
 ## Sisällys
 
 - [Tallennus ja arviot](#tallennus-ja-arviot)
+- [Navigaatio: Tänään, Kirjasto, Opit, Kertaus](#navigaatio-tänään-kirjasto-opit-kertaus-11122026)
 - [Etusivu: Hylly](#etusivu-hylly-17102026)
 - [Mediatyyppi ja lukutila](#mediatyyppi-ja-lukutila)
 - [Tiedostot](#tiedostot)
@@ -60,11 +61,37 @@ X, Reddit, Instagram, Facebook ja LinkedIn merkitään heti
 `ei-noudettavissa`-tilaan; rutiini yrittää niitä julkisilla reiteillä
 ([LAHTEET.md](../skills/lukupino-rikasta/LAHTEET.md)).
 
+## Navigaatio: Tänään, Kirjasto, Opit, Kertaus (11.12.2026)
+
+<p align="center"><img src="kuvat/kirjasto.png" width="280" alt="Kirjasto: suodattimet, kortit ja alapalkin navigaatio"></p>
+
+Jokaisella listasivulla on sama navigaatio: puhelimessa alapalkkina, leveässä
+ikkunassa yläpalkissa.
+
+| Välilehti | Osoite | Mitä siellä on |
+|---|---|---|
+| **Tänään** | `/` | Hyllyt: pistokoe, kesken olevat, uusimmat tutkimukset ja konseptit, kuunneltavat, Perehdy, helmet, luettavaa |
+| **Kirjasto** | `/kirjasto` | Kaikki tallennukset kuukausittain, suodattimet (*Kesken*, *Parhaat*, *Perehdy*, listat, tyyppi) ja haku |
+| **+** | | Lisää linkki, kirjan nimi tai tiedosto. Muilla sivuilla plus vie Kirjastoon ja avaa lisäyksen |
+| **Opit** | `/tutkimukset` | Tutkimukset · Konseptit · Poiminnat |
+| **Kertaus** | `/pistokoe` | Pistokoe · Viikko |
+
+Haku on Tänään- ja Kirjasto-sivun yläreunassa. Kun kirjoitat hakuun tai
+lisäät jotain Tänään-sivulla, näkymä vaihtuu Kirjastoon ja näyttää tuloksen
+tai uuden kortin. Lukusivuilla (tutkimus, konsepti, litteraatti, lukunäkymä,
+kirjamuistio, pistokoe) navigaation tilalla on nimetty paluulinkki, esimerkiksi
+*← Tutkimukset*. Tutkimuksen, konseptin, litteraatin, lukunäkymän ja kirjamuistion oikeassa
+yläkulmassa on lainausmerkki, joka vie Poimintoihin.
+
+Värit ja fontit ovat samat joka sivulla (lämmin paperi ja havunvihreä; DM
+Serif Display otsikoissa, DM Sans käyttöliittymässä, Literata lukutekstissä).
+Tumma tila seuraa laitteen asetusta. Litteraatti ja Viikko ovat aina tummia.
+
 ## Etusivu: Hylly (17.10.2026)
 
-<p align="center"><img src="kuvat/tyopoyta.png" width="640" alt="Hylly työpöydällä"></p>
+<p align="center"><img src="kuvat/tyopoyta.png" width="640" alt="Tänään työpöydällä: navigaatio yläpalkissa ja hyllyt"></p>
 
-Etusivun yläosassa on **Hylly**, rivit omistajan valitsemasta
+Etusivu eli **Tänään** on **Hylly**, rivit omistajan valitsemasta
 suunnasta (viidestä luonnoksesta *Hylly*):
 
 - **Kesken** — `progress:kesken`; kirjat kirjanselkinä, muut tiiliinä
@@ -74,12 +101,12 @@ suunnasta (viidestä luonnoksesta *Hylly*):
 - **Perehdy** (`rating:0`), **Helmet** (`rating:3`)
 - **Luettavaa** — uusimmat artikkelit tiivistelmineen; rivi avaa kortin alapaneeliin (arvio, tila, tutkimus, poiminta, Lue ja korosta), josta pääsee takaisin hyllylle sulkemalla — ei rullaamista listaan eikä suoraan lähteeseen (21.10.2026)
 
-Haun tai suodattimen aikana Hylly piiloutuu. Sen alla on *Kaikki
-tallennukset* eli entinen lista suodattimineen ja kortteineen
-ennallaan. Puhelimessa rivit pyyhkäistään, työkoneella ne rivittyvät.
+Lista suodattimineen ja kortteineen on omalla välilehdellään **Kirjasto**
+(`/kirjasto`, 11.12.2026 asti se oli hyllyjen alla nimellä *Kaikki
+tallennukset*). Puhelimessa rivit pyyhkäistään, työkoneella ne rivittyvät.
 
 **Työpöytä (22.10.2026):** vähintään 1 000 px leveässä ikkunassa sivu on
-1 180 px eikä 820 px, kuvarivit ovat ruudukko 16:9-kuvin, kaikki
+1 180 px eikä 820 px, kuvarivit ovat ruudukko 16:9-kuvin, Kirjaston
 tallennukset kahdessa sarakkeessa ja korttipaneeli avautuu keskelle
 ikkunaksi. Puhelimen näkymä on ennallaan.
 
@@ -92,16 +119,19 @@ heti uudelleen, ettei rivi hyppää kesken selaamisen.
 
 Jokaisella tallennuksella on **mediatyyppi**: artikkeli, video, podcast,
 kirja, some, dokumentti tai kuva. Se päätellään osoitteesta (`db.ts`
-`mediaFor`, migraatiot 0010–0011), ja kortin pienestä valikosta sen voi
-vaihtaa. Selaus-UI:n toinen suodatinrivi rajaa tyypin mukaan, ja se
+`mediaFor`, migraatiot 0010–0011). Tyyppi ja tila näkyvät kortissa tekstinä
+(esim. *Artikkeli · Kesken*); napautus avaa paneelin, jossa arvio, tila ja
+tyyppi vaihdetaan napeilla (11.12.2026 asti kortissa oli kaksi
+pudotusvalikkoa). Kirjaston toinen suodatinrivi rajaa tyypin mukaan, ja se
 yhdistyy ylärivin suodattimeen (esim. *Parhaat* + *Podcastit*).
 
 **Jokaisella tallennuksella on tila** (21.10.2026 alkaen kaikilla medioilla,
 ennen vain kirjoilla): lukematta, kesken tai luettu — videolla katsomatta /
 katsottu, podcastilla kuuntelematta / kuunneltu. Sen voi asettaa kortin
-valikosta, Hyllyn arviopaneelista sekä soittimen ja lukunäkymän otsikon alta
+paneelista (napauta kortin tyyppiä tai tilaa), Hyllyn arviopaneelista sekä
+soittimen ja lukunäkymän otsikon alta
 (*Kesken* ja *Katsottu / Kuunneltu / Luettu*).
-**Kesken olevat näkyvät aina etusivun yläosassa** otsikolla *Kesken nyt*,
+**Kesken olevat näkyvät aina Tänään-sivun yläosassa** otsikolla *Kesken*,
 ja ylärivillä on *Kesken*-suodatin. Kirjan voi lisätä pelkällä nimellä
 *Lisää*-kentästä: teksti, jossa on välilyönti tai jossa ei ole pistettä,
 tulkitaan kirjan nimeksi, ja osoitteeksi tulee Google-kirjahaku.
@@ -239,7 +269,8 @@ alkuperäiseen.
 
 <p align="center"><img src="kuvat/poiminnat.png" width="280" alt="Poiminnat: päivän poiminta ja kokoelma"></p>
 
-Selaus-UI:n yläpalkissa on **Poiminnat** (`/poiminnat`). Sinne kertyy kaksi
+**Poiminnat** (`/poiminnat`) on välilehdellä *Opit*, ja lukusivujen oikean
+yläkulman lainausmerkki vie samaan paikkaan. Sinne kertyy kaksi
 asiaa:
 
 - **Lähteiden lainaukset itsestään.** Kun litteraatti kirjoitetaan
@@ -395,7 +426,7 @@ Perehdy-hyllyssä. Jos linkki on jo pinossa, nappi sanoo sen.
 <p align="center"><img src="kuvat/konseptit.png" width="280" alt="Konseptit-osio: konseptikortit kuvineen ja lyhyet some-jutut"> <img src="kuvat/konsepti.png" width="280" alt="Yksi konsepti: alkuperäiset kuvat galleriana ja kortti"></p>
 
 X:stä tallennetaan paljon infograafeja, korttisarjoja ja kehikoita. Ne saavat
-oman osionsa `/konseptit` (hehkulamppu otsikkopalkissa ja Hyllyn rivi
+oman osionsa `/konseptit` (välilehti *Opit* → *Konseptit* ja Hyllyn rivi
 *Konseptit*). Jokaisesta X- ja some-tallennuksesta tehdään automaattisesti
 toinen kahdesta:
 
@@ -463,7 +494,7 @@ ensin. Tuloksesta tehdään oppimispolku. Ensimmäinen: *Lähtötasotesti:
 Claude Code*.
 
 Etusivulla on banneri uusimmasta kokeesta, kunnes siihen on vastattu ja
-palaute on ollut esillä kolme päivää; yläpalkin ruutukuvake avaa listan
+palaute on ollut esillä kolme päivää; välilehti *Kertaus* avaa listan
 `/pistokoe`. Worker ei kutsu kielimallia: väitteet ja palaute tekee rutiini.
 Taulut `quizzes` ja `quiz_items` (migraatio 0013).
 
@@ -479,8 +510,8 @@ Taulut `quizzes` ja `quiz_items` (migraatio 0013).
 
 <p align="center"><img src="kuvat/viikko.png" width="640" alt="Viikko mediassa: kolme ruutua"></p>
 
-`/viikko` on Spotify Wrappedin tapainen kolmen ruudun tarina yhdestä
-viikosta (ma–su, Helsingin aikaa). Puhelimessa ruutua vaihdetaan
+`/viikko` (välilehti *Kertaus* → *Viikko*) on Spotify Wrappedin tapainen
+kolmen ruudun tarina yhdestä viikosta (ma–su, Helsingin aikaa). Puhelimessa ruutua vaihdetaan
 pyyhkäisemällä tai napauttamalla reunaa, ja työpöydällä ruudut ovat
 rinnakkain. `/viikko/<pvm>` näyttää sen päivän viikon, ja nuolilla pääsee
 edelliseen ja seuraavaan viikkoon kuluvaan viikkoon asti.

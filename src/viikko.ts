@@ -167,9 +167,9 @@ function kansi(v: Viikko) {
 <div class="yl"><b>LUKUPINO</b><span>${pv(v.alku)}–${pv(v.loppu)}${v.loppu.slice(0, 4)}</span></div>
 <h1>Viikkosi<br>mediassa</h1>
 <div class="iso">${v.n}</div>
-<p class="ala">tallennusta${v.edellinen || v.n ? ` · ${ero >= 0 ? "+" : "−"}${Math.abs(ero)} edelliseen viikkoon` : ""}</p>
+<p class="ala">${v.n === 1 ? "tallennus" : "tallennusta"}${v.edellinen || v.n ? ` · ${ero >= 0 ? "+" : "−"}${Math.abs(ero)} edelliseen viikkoon` : ""}</p>
 <div class="kolme">
-<div><span>${v.helmet}</span><em>helmeä ★★★</em></div>
+<div><span>${v.helmet}</span><em>${v.helmet === 1 ? "helmi" : "helmeä"} ★★★</em></div>
 <div><span>${fmt(Math.round(v.tunnit * 10) / 10)} h</span><em>kuunneltavaa</em></div>
 <div><span>${v.tutkitut}</span><em>tutkittua</em></div>
 </div></section>`;
@@ -183,11 +183,11 @@ function kulutus(v: Viikko) {
 <h2>${v.media[0] ? `Eniten: ${esc((MEDIA_LBL[v.media[0][0]] ?? v.media[0][0]).toLowerCase())}` : "Hiljainen viikko"}</h2>
 <div class="jana">${v.media.map(([m, n]) => `<i style="flex-grow:${n};background:${MEDIA_VARI[m] ?? "#d9d4c7"}"></i>`).join("")}</div>
 <div class="sel">${v.media.map(([m, n]) => `<span><i style="background:${MEDIA_VARI[m] ?? "#d9d4c7"}"></i>${esc(MEDIA_LBL[m] ?? m)}<b>${n}</b></span>`).join("")}</div>
-${v.pisin ? `<div class="pisin"><div class="min"><span>${v.pisin.min}</span><em>MIN</em></div><div><em>PISIN KUUNTELU</em><b>${esc(v.pisin.title)}</b><span>${v.jaksot} litteroitua jaksoa viikolla</span></div></div>` : ""}
+${v.pisin ? `<div class="pisin"><div class="min"><span>${v.pisin.min}</span><em>MIN</em></div><div><em>PISIN KUUNTELU</em><b>${esc(v.pisin.title)}</b><span>${v.jaksot === 1 ? "1 litteroitu jakso" : v.jaksot + " litteroitua jaksoa"} viikolla</span></div></div>` : ""}
 <div class="lbl">MILLOIN TALLENSIT</div>
 <div class="tunnit">${tunnit}</div>
 <div class="akseli"><span>klo 6</span><span>12</span><span>18</span><span>24</span></div>
-<p class="loppu">${v.ilta} / ${v.n} tallennusta<br><span>klo 19 jälkeen${osuus ? ` · ${osuus} %` : ""}.</span></p>
+<p class="loppu">${v.ilta}/${v.n} tallennusta<br><span>klo 19 jälkeen${osuus ? ` · ${osuus} %` : ""}</span></p>
 </section>`;
 }
 
@@ -196,11 +196,11 @@ function ajatus(v: Viikko) {
 	const osuus = aihe && v.n ? Math.round((aihe[1] / v.n) * 100) : 0;
 	return `<section class="r r3">${palkit(3, 2)}
 ${aihe ? `<div class="lbl">VIIKON AIHE</div>
-<div class="aihe"><span>${osuus} %</span><b>${esc(aihe[0])}<em>${aihe[1]} / ${v.n} tallennusta</em></b></div>
+<div class="aihe"><span>${osuus} %</span><b>${esc(aihe[0])}<em>${aihe[1]}/${v.n} tallennusta</em></b></div>
 <div class="chip">${v.aiheet.slice(1, 4).map(([l, n]) => `<span>${esc(l)} ${n}</span>`).join("")}</div>` : ""}
 ${v.ajatus ? `<div class="lbl">AJATUS JOKA JÄI</div>
 <blockquote>”${esc(v.ajatus.text.length > 220 ? v.ajatus.text.slice(0, 217) + "…" : v.ajatus.text)}”</blockquote>
-<p class="kuka">${esc([v.ajatus.who, v.ajatus.title].filter(Boolean).join(" — "))}</p>` : `<div class="lbl">AJATUS JOKA JÄI</div><p class="kuka">Tällä viikolla ei omia poimintoja. ${v.poiminnat} poimintaa tuli litteraateista.</p>`}
+<p class="kuka">${esc([v.ajatus.who, v.ajatus.title].filter(Boolean).join(" – "))}</p>` : `<div class="lbl">AJATUS JOKA JÄI</div><p class="kuka">Tällä viikolla ei omia poimintoja. ${v.poiminnat === 1 ? "1 poiminta" : v.poiminnat + " poimintaa"} tuli litteraateista.</p>`}
 <div class="kaksi">
 <a href="/pistokoe"><em>PISTOKOE</em><span>${v.koe ? `${v.koe.oikein}/${v.koe.n}` : "–"}</span><em>${v.koe ? (v.koe.oikein === v.koe.n ? "kaikki muistissa" : "oikein") : "ei tehty"}</em></a>
 <a href="/"><em>ENSI VIIKOLLE</em><span>${v.perehdyJono}</span><em>perehdy-jonossa</em></a>

@@ -27,14 +27,17 @@ node scripts/kuvakaappaukset/kaappaa.mjs              # kaikki kuvat
 node scripts/kuvakaappaukset/kaappaa.mjs kirja lue    # vain nämä
 ```
 
-`.dev.vars` tarvitsee vain keksityt arvot. Esimerkiksi:
+`.dev.vars` tarvitsee vain keksityt arvot. Tokenien ja evästeavaimen pitää
+olla vähintään 32 merkkiä, muuten `asennus.png` näyttää niistä varoituksen
+(11.12.2026). Esimerkiksi:
 
 ```
-CAPTURE_TOKEN=dev-capture-token
-MCP_TOKEN=dev-mcp-token
+CAPTURE_TOKEN=<32 merkkiä tai enemmän, esim. openssl rand -hex 32>
+MCP_TOKEN=<samoin>
+ROUTINE_TOKEN=<samoin>
+COOKIE_ENCRYPTION_KEY=<samoin>
 GITHUB_CLIENT_ID=dev
 GITHUB_CLIENT_SECRET=dev
-COOKIE_ENCRYPTION_KEY=mika-tahansa-paikallinen-avain
 ALLOWED_GITHUB_LOGIN=demo-lukija
 ```
 
@@ -74,7 +77,8 @@ siis aina tuoreilta, ja `viikko.png` on aina demon kohdeviikko.
 
 | Kuva | Näkymä |
 |---|---|
-| `etusivu.png` | Etusivun hyllyt Perehdy-riviin asti |
+| `etusivu.png` | Tänään (`/`): hyllyt *Kuuntele ja katso* -riviin asti ja alapalkin navigaatio |
+| `kirjasto.png` | Kirjasto (`/kirjasto`): suodattimet ja kaksi ensimmäistä korttia (11.12.2026) |
 | `kortti.png` | Kortti alapaneelissa (arvio, tila, toiminnot, Tutkimus-linkki) |
 | `litteraatti.png` | `/litteraatti/<id>` ensimmäiseen korostukseen asti |
 | `lue.png` | `/lue/<id>` korostuksineen |
@@ -86,8 +90,9 @@ siis aina tuoreilta, ja `viikko.png` on aina demon kohdeviikko.
 | `poiminnat.png` | `/poiminnat` |
 | `kirja.png` | `/kirja/<id>` Kirjamuistio |
 | `lisaa.png` | Lisää-paneeli auki |
-| `tyopoyta.png` | Etusivu 1280 × 800 -ikkunassa, hyllyt ja ensimmäinen korttirivi |
-| `etusivu-tumma.png` | Etusivu tummana |
+| `tyopoyta.png` | Tänään 1280 × 800 -ikkunassa: navigaatio yläpalkissa, hyllyt Konseptit-riviin asti |
+| `etusivu-tumma.png` | Tänään tummana |
+| `asennus.png` · `asennus-ulos.png` | `/asennus` kirjautuneena ja kirjautumatta; sivun oma osoite vaihdetaan kuvassa esimerkkiosoitteeksi, eikä tokeneita näy (istunto ei ole tuore) |
 
 Puhelinkuvat ovat 390 × 844, `deviceScaleFactor` 2. Pitkissä kuvissa ikkunaa
 venytetään sisällön mittaiseksi; `fullPage` pudottaisi mobiiliemuloinnin.

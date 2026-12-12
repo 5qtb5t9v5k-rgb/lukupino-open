@@ -15,6 +15,8 @@
 
 import { Hono, type Context } from "hono";
 import { ICON_LINKS } from "./icon";
+import { FONTIT, TEEMA_CSS } from "./teema";
+import { kpl } from "./kieli";
 import { readSession, sessionAge } from "./session";
 import { tokenRooli } from "./api";
 import { storageBackend } from "./files";
@@ -190,7 +192,7 @@ function sivu(t: Tila, origin: string, tokenit: Tokenit, istunto: boolean): stri
 <li>${ok(t.kanta!.puuttuvatMigraatiot.length === 0)}<div><b>Migraatiot ${t.kanta!.migraatiotAjettu}/${t.kanta!.migraatiotOdotettu}</b>${
 				t.kanta!.puuttuvatMigraatiot.length
 					? `<span>Puuttuu: ${t.kanta!.puuttuvatMigraatiot.map(esc).join(", ")}</span><code class="cmd">npx wrangler d1 migrations apply DB --remote</code>`
-					: `<span>Kaikki ajettu${t.kanta!.tallennuksia !== null ? ` · ${t.kanta!.tallennuksia} tallennusta` : ""}</span>`
+					: `<span>Kaikki ajettu${t.kanta!.tallennuksia !== null ? ` · ${kpl(t.kanta!.tallennuksia, "tallennus", "tallennusta")}` : ""}</span>`
 			}${t.kanta!.virhe ? `<span class="mut">${esc(t.kanta!.virhe)}</span>` : ""}</div></li>
 <li>${ok(true)}<div><b>Tiedostot: ${t.tiedostot === "r2" ? "R2" : "KV"}</b><span>${
 				t.tiedostot === "r2" ? "R2-ämpäri käytössä (10 Gt ilmaiseksi)." : "KV-varapolku (1 Gt). R2 on valinnainen, ks. INSTALL.md."
@@ -221,29 +223,31 @@ ${mcpToken ? `<h3>LUKUPINO_MCP_TOKEN (Workerin MCP_TOKEN)</h3>${kopio(mcpToken, 
 <p class="mut">Ohje: routines/README.md.</p></section>`;
 
 	return `<!doctype html><html lang="fi"><head><meta charset="utf-8">${ICON_LINKS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><title>Asennus · Lukupino</title>
-<style>
-:root{--bg:#faf9f6;--fg:#1a1a1a;--mut:#6b6b6b;--line:#e6e2da;--soft:#f1eee7;--card:#fff;--ok:#047857;--no:#b91c1c;--warn:#92400e;--acc:#0b5fff}
-@media(prefers-color-scheme:dark){:root{--bg:#111;--fg:#ececec;--mut:#9a9a9a;--line:#2a2a2a;--soft:#1e1e1e;--card:#181818;--ok:#34d399;--no:#f87171;--warn:#fbbf24;--acc:#6ea0ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,system-ui,'Segoe UI',sans-serif}
+${FONTIT}
+<style>${TEEMA_CSS}
+:root{--no:var(--danger);--warn:var(--star-ink)}
+body{line-height:1.5}
 main{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 48px}
 header{display:flex;align-items:center;gap:12px;margin:8px 0 4px}header img{width:44px;height:44px;border-radius:10px}
-h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px;color:var(--mut);font-weight:600}
+h1{font-family:var(--f-display);font-weight:400;font-size:28px;line-height:1.1;margin:0}h2{font-size:18px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 6px;color:var(--mut);font-weight:600}
 .badge{display:inline-block;margin:8px 0 18px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px}
 .badge.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}.badge.no{background:color-mix(in srgb,var(--no) 12%,transparent);color:var(--no)}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
 ul{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}li:first-child{border-top:0}
 li div{display:flex;flex-direction:column;min-width:0}li b{font-size:14px;word-break:break-all}li span{font-size:14px;color:var(--mut)}
-.m{flex:0 0 22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.m{flex:0 0 22px;height:22px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 .m.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.m.no{background:color-mix(in srgb,var(--no) 14%,transparent);color:var(--no)}.m.off{background:var(--soft);color:var(--mut)}
 code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
 .cmd{display:block;margin-top:6px;background:var(--soft);padding:6px 8px;border-radius:8px}
 .cp{display:flex;gap:8px;align-items:stretch;margin:4px 0}.cp code{flex:1;background:var(--soft);padding:8px 10px;border-radius:8px;min-width:0}
 .cp code.piilo{filter:blur(5px)}.cp code.piilo.auki{filter:none}
-button,.btn{font:600 14px system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.btn{background:var(--acc);color:#fff;border-color:transparent}
+button,.btn{font:600 14px var(--f-ui);border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn{background:var(--pri);color:var(--on-pri);border-color:transparent}
 p{margin:6px 0}.mut{color:var(--mut);font-size:14px}.warn{color:var(--warn);font-size:14px}
 footer{color:var(--mut);font-size:13px;text-align:center}
+.pal{margin:0 0 12px;font-size:14px}.pal a{color:var(--mut);text-decoration:none}.pal a:hover{color:var(--fg)}
 </style></head><body><main>
+<p class="pal"><a href="/">← Lukupino</a></p>
 <header><img src="/apple-touch-icon.png" alt=""><div><h1>Asennus</h1><span class="mut">${esc(origin)}</span></div></header>
 <span class="badge ${kaikkiOk ? "ok" : "no"}">${kaikkiOk ? (kirjautunut ? "Kaikki pakollinen kunnossa" : "Kirjautuminen valmis") : "Asennus kesken"}</span>
 <section><h2>Pakolliset asetukset</h2><ul>${pakolliset}</ul></section>

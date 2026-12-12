@@ -24,7 +24,7 @@ const vars = devVars();
 const demo = lueDemo();
 
 /** Odota fontit, kuvat ja asettelu, jotta kuva ei jää kesken latauksen. */
-async function valmis(page) {
+async function valmis(page, sallitut = []) {
 	await page.evaluate(() => document.fonts.ready);
 	// Laiskat kuvat näkymän ulkopuolella eivät lataudu koskaan, joten niitä ei odoteta.
 	await page.waitForFunction(() => [...document.images].filter((i) => i.loading !== "lazy" || i.getBoundingClientRect().top < innerHeight).every((i) => i.complete), null, { timeout: 15000 });
@@ -33,6 +33,7 @@ async function valmis(page) {
 		const t = document.body.innerText;
 		return ["Ladataan…", "ei löytynyt", "Ei tuloksia", "unauthorized", "Kirjaudu GitHubilla"].find((x) => t.includes(x)) ?? null;
 	});
+	if (sallitut.includes(virhe)) return;
 	if (virhe) throw new Error(`Sivulla näkyy "${virhe}" — onko seed.mjs ajettu?`);
 }
 
@@ -72,21 +73,38 @@ async function main() {
 	const browser = await chromium.launch({ ...(proxy ? { proxy } : {}), args: ["--lang=fi-FI"], env: { ...process.env, LANG: "fi_FI.UTF-8" } });
 	const evaste = istuntoEvaste(vars);
 	const host = new URL(OSOITE).hostname;
-	async function konteksti(asetukset, colorScheme = "light") {
+	async function konteksti(asetukset, colorScheme = "light", kirjautunut = true) {
 		const ctx = await browser.newContext({ ...asetukset, colorScheme, locale: "fi-FI", timezoneId: "Europe/Helsinki" });
 		// http://localhost: Secure-lippu jätetään pois, muuten eväste ei kulje.
-		await ctx.addCookies([{ ...evaste, domain: host, path: "/", httpOnly: true, secure: false, sameSite: "Lax" }]);
+		if (kirjautunut) await ctx.addCookies([{ ...evaste, domain: host, path: "/", httpOnly: true, secure: false, sameSite: "Lax" }]);
 		return ctx;
 	}
+	// Asennussivu näyttää oman osoitteensa. Kuvaan se vaihdetaan esimerkiksi,
+	// jotta lukija näkee oikean muotoisen osoitteen eikä localhostia. <tili> on
+	// sama paikkamerkki kuin ohjeissa, eikä se ole kenenkään oikea osoite
+	// (11.12.2026: aiempi versio kokosi keksityn osoitteen paloista, jotta CI:n
+	// isäntähaku ei osuisi siihen; paikkamerkki ei tarvitse kiertotietä).
+	const ESIMERKKI = "https://lukupino.<tili>.workers.dev";
+	const esimerkkiosoite = (page) =>
+		page.evaluate(
+			([oma, esim]) => {
+				const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+				for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.includes(oma)) n.nodeValue = n.nodeValue.split(oma).join(esim);
+			},
+			[OSOITE, ESIMERKKI],
+		);
+	const kokoSivu = (page) => page.evaluate(() => document.documentElement.scrollHeight);
 
 	const kuvat = {
-		// 1. Etusivu: hyllyt (pistokoe, kesken, tutkimukset, kuuntele, perehdy, helmet, luettavaa).
-		etusivu: { ctx: "puhelin", polku: "/", odota: "#out .bm", korkeus: (page) => alareuna(page, "#hylly .shelf", 8, 3) },
+		// 1. Tänään (11.12.2026: lista siirtyi Kirjastoon): hyllyt (pistokoe, kesken, tutkimukset, konseptit, kuuntele, perehdy, helmet, luettavaa).
+		etusivu: { ctx: "puhelin", polku: "/", odota: "#hylly .shelf", korkeus: (page) => alareuna(page, "#hylly .shelf", 8, 3) },
+		// 15. Kirjasto (11.12.2026): suodattimet ja kaksi ensimmäistä korttia.
+		kirjasto: { ctx: "puhelin", polku: "/kirjasto", odota: "#out .bm", korkeus: (page) => alareuna(page, "#out .bm", 16, 1) },
 		// 2. Kortti alapaneelissa, kuten Luettavaa-rivin napautuksesta.
 		kortti: {
 			ctx: "puhelin",
 			polku: "/",
-			odota: "#out .bm",
+			odota: "#hylly .shelf",
 			ennen: async (page) => {
 				await page.evaluate((bid) => window.kortille({ preventDefault() {} }, bid), id("ebbinghaus"));
 				await page.waitForSelector("#ks:not([hidden]) #ksis .bm");
@@ -144,17 +162,20 @@ async function main() {
 		lisaa: {
 			ctx: "puhelin",
 			polku: "/",
-			odota: "#out .bm",
+			odota: "#hylly .shelf",
 			ennen: async (page) => {
-				await page.click("#addbtn");
+				await page.click(".paanavi .plus");
 				await page.waitForSelector("#add.open");
 			},
 		},
-		// 11. Työpöytä.
-		// Hyllyt ja ensimmäinen rivi kahden sarakkeen korttilistaa.
-		tyopoyta: { ctx: "tyopoyta", polku: "/", odota: "#out .bm", korkeus: (page) => alareuna(page, "#out .bm", 24, 1) },
+		// 11. Työpöytä: navigaatio yläpalkissa ja hyllyt Konseptit-riviin asti.
+		tyopoyta: { ctx: "tyopoyta", polku: "/", odota: "#hylly .shelf", korkeus: (page) => alareuna(page, "#hylly .shelf", 24, 2) },
 		// 12. Tumma teema.
-		"etusivu-tumma": { ctx: "tumma", polku: "/", odota: "#out .bm", korkeus: (page) => alareuna(page, "#hylly .shelf", 8, 3) },
+		"etusivu-tumma": { ctx: "tumma", polku: "/", odota: "#hylly .shelf", korkeus: (page) => alareuna(page, "#hylly .shelf", 8, 3) },
+		// 16. Asennussivu kirjautuneena ja kirjautumatta. Istuntoevästeessä ei ole
+		// kirjautumisaikaa, joten sivu ei pidä istuntoa tuoreena eikä näytä tokeneita.
+		asennus: { ctx: "puhelin", polku: "/asennus", odota: "h1", ennen: esimerkkiosoite, korkeus: kokoSivu },
+		"asennus-ulos": { ctx: "ulos", polku: "/asennus", odota: "h1", ennen: esimerkkiosoite, korkeus: kokoSivu, sallitut: ["Kirjaudu GitHubilla"] },
 		// 6. Pistokoe: vastataan yhteen väitteeseen, jolloin perustelu ja lähde näkyvät.
 		// Viimeisenä, koska vastaus muuttaa etusivun pistokoebanneria (4/12 → 5/12).
 		pistokoe: {
@@ -164,7 +185,7 @@ async function main() {
 			ennen: async (page) => {
 				const v = demo.pistokoe.kaappauksessa_vastataan;
 				const nyt = await page.textContent(".vn");
-				if (!nyt.startsWith(`Väite ${v.pos} `)) throw new Error(`Pistokoe ei ole väitteessä ${v.pos} (${nyt}) — aja seed.mjs uudelleen`);
+				if (!nyt.startsWith(`Väite ${v.pos}/`)) throw new Error(`Pistokoe ei ole väitteessä ${v.pos} (${nyt}) — aja seed.mjs uudelleen`);
 				await page.click(`.btns [data-a="${v.answer}"]`);
 				if (v.answer !== -1) await page.click(`.btns [data-c="${v.confident}"]`);
 				await page.waitForSelector(".card .rv");
@@ -177,14 +198,14 @@ async function main() {
 	const kontekstit = {};
 	for (const [nimi, k] of Object.entries(kuvat)) {
 		if (valitut.length && !valitut.includes(nimi)) continue;
-		kontekstit[k.ctx] ??= await konteksti(k.ctx === "tyopoyta" ? TYOPOYTA : PUHELIN, k.ctx === "tumma" ? "dark" : "light");
+		kontekstit[k.ctx] ??= await konteksti(k.ctx === "tyopoyta" ? TYOPOYTA : PUHELIN, k.ctx === "tumma" ? "dark" : "light", k.ctx !== "ulos");
 		const page = await kontekstit[k.ctx].newPage();
 		await page.goto(OSOITE + k.polku, { waitUntil: "networkidle" });
 		await page.waitForSelector(k.odota, { timeout: 15000 });
-		await valmis(page);
+		await valmis(page, k.sallitut);
 		if (k.ennen) {
 			await k.ennen(page);
-			await valmis(page);
+			await valmis(page, k.sallitut);
 		}
 		const tiedosto = path.join(ULOS, `${nimi}.png`);
 		if (k.kuvaa) await k.kuvaa(page, tiedosto);
@@ -193,7 +214,7 @@ async function main() {
 			// pudottaa mobiiliemuloinnin ja hyllyrivit rivittyvät kuin työpöydällä.
 			const leveys = page.viewportSize().width;
 			await page.setViewportSize({ width: leveys, height: Math.max(844, await k.korkeus(page)) });
-			await valmis(page);
+			await valmis(page, k.sallitut);
 			await page.setViewportSize({ width: leveys, height: Math.max(844, await k.korkeus(page)) });
 			await page.screenshot({ path: tiedosto });
 		} else await page.screenshot({ path: tiedosto });

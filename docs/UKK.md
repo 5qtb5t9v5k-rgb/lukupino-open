@@ -32,6 +32,28 @@ ole testattu [oletus]. → [IPHONE.md](IPHONE.md)
 **Onko englanninkielistä versiota?**
 Ei vielä. Käyttöliittymä on suomeksi. → [STATUS](STATUS.md), avoimet päätökset
 
+## Käyttöliittymä
+
+**Mihin etusivun lista meni?**
+Välilehdelle *Kirjasto* (`/kirjasto`). Etusivu on nyt *Tänään*: hyllyt ja
+viikon pistokoe. Haku ja uuden tallennuksen lisäys vievät Kirjastoon
+itsestään (11.12.2026). → [KAYTTO](KAYTTO.md#navigaatio-tänään-kirjasto-opit-kertaus-11122026)
+
+**Mistä Poiminnat, Konseptit, Pistokoe ja Viikko löytyvät?**
+*Opit* → Tutkimukset · Konseptit · Poiminnat. *Kertaus* → Pistokoe · Viikko.
+Osoitteet ovat ennallaan (`/poiminnat`, `/konseptit`, `/pistokoe`, `/viikko`).
+→ [KAYTTO](KAYTTO.md#navigaatio-tänään-kirjasto-opit-kertaus-11122026)
+
+**Miten vaihdan tallennuksen tyypin tai lukutilan?**
+Napauta kortissa tyyppiä tai tilaa (esim. *Artikkeli · Kesken*). Paneelista
+valitaan arvio, tila ja tyyppi. Kortin pudotusvalikot poistuivat 11.12.2026.
+→ [KAYTTO](KAYTTO.md#mediatyyppi-ja-lukutila)
+
+**Voiko värit tai tumman tilan valita itse?**
+Tumma tila seuraa laitteen asetusta; omaa valitsinta ei ole. Litteraatti ja
+Viikko ovat aina tummia. Värit ja fontit ovat yhdessä tiedostossa
+(`src/teema.ts`), joten agentti voi vaihtaa ne pyynnöstä yhdestä paikasta.
+
 ## Tilit ja hinnat
 
 **Mitä tilejä tarvitsen?**

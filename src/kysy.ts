@@ -21,6 +21,6 @@ function kysy(b,laji){laji=laji||window.KYSY_LAJI;var NL=String.fromCharCode(10)
 `;
 
 /** Pieni tekstinappi lukusivujen otsikon meta-riville. */
-export const KYSY_CSS = `.kysy{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;opacity:.85}.kysy:hover{opacity:1;text-decoration:underline;text-underline-offset:2px}.kysy svg{width:12px;height:12px}`;
+export const KYSY_CSS = `.kysy{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px}.kysy:hover{text-decoration:underline;text-underline-offset:2px}.kysy svg{width:12px;height:12px}`;
 
 export const KYSY_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>`;

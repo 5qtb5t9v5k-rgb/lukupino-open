@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/kuvat/etusivu.png" width="240" alt="Etusivu: Hylly">
+  <img src="docs/kuvat/etusivu.png" width="240" alt="Tänään: Hylly">
   <img src="docs/kuvat/litteraatti.png" width="240" alt="Litteraatti ja soitin">
   <img src="docs/kuvat/pistokoe.png" width="240" alt="Pistokoe">
 </p>
@@ -65,7 +65,7 @@ jatkaa sitten siitä, mihin jäitte. Ja kun se on epävarma, se kysyy sinulta.
 </p>
 
 <p align="center">
-  <img src="docs/kuvat/tyopoyta.png" width="520" alt="Hylly työpöydällä">
+  <img src="docs/kuvat/tyopoyta.png" width="520" alt="Tänään työpöydällä">
   <img src="docs/kuvat/etusivu-tumma.png" width="200" alt="Tumma tila puhelimessa">
 </p>
 

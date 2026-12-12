@@ -14,6 +14,8 @@
 // kenoviivoja eikä dollari-aaltosulkeita.
 
 import { ICON_LINKS } from "./icon";
+import { FONTIT } from "./teema";
+import { alanavi, paluupalkki, ylapalkki } from "./kuori";
 import { newId, nowIso } from "./db";
 import { renderMarkdown } from "./research";
 
@@ -224,29 +226,30 @@ export async function dueRepeats(d1: D1Database, days = 10, limit = 6) {
 
 // --- Sivu ---
 
-export function quizPage(css: string): string {
+/** tila "lista": kaikki kokeet (Kertaus-osion etusivu). "koe": yhden kokeen teko ja tulos. */
+export function quizPage(css: string, tila: "lista" | "koe"): string {
 	return `<!doctype html><html lang="fi"><head><meta charset="utf-8">${ICON_LINKS}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="color-scheme" content="light dark"><title>Pistokoe · Lukupino</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+${FONTIT}
 <style>${css}
 :root{--okb:color-mix(in srgb,var(--ok) 12%,transparent);--nob:color-mix(in srgb,var(--danger) 10%,transparent)}
-body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
-.pk{max-width:640px;margin:0 auto;padding:0 18px 120px}
-.pk .ey{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:22px 0 4px}
-.pk h1{font-family:Literata,Georgia,serif;font-size:26px;line-height:1.22;margin:0 0 8px;font-weight:600;text-wrap:balance}
+.pk{max-width:640px;margin:0 auto;padding:0 16px 120px}
+.pk.pkn{padding-bottom:0}
+.pk .ey{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:22px 0 4px}
+.pk h1{font-family:var(--f-read);font-size:26px;line-height:1.22;margin:0 0 8px;font-weight:600;text-wrap:balance}
 .lead{color:var(--mut);font-size:15px;line-height:1.5;margin:0 0 18px}
 .qrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg)}
 .qrow b{display:block;font-weight:600;font-size:15.5px}
 .qrow small{color:var(--mut);font-size:12.5px}
-.qrow em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
-.qrow.open em{color:var(--star);font-weight:700}
+.qrow em{font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.qrow.open em{color:var(--star-ink);font-weight:700}
 .dots{display:flex;gap:4px;margin:10px 0 18px}
-.dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.dots i{flex:1;height:5px;border-radius:2px;background:var(--line)}
 .dots i.ok{background:var(--ok)}.dots i.no{background:var(--danger)}.dots i.mu{background:var(--mut)}.dots i.cur{background:var(--star)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.vn{font-size:12px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
-.stm{font-family:Literata,Georgia,serif;font-size:20px;line-height:1.45;margin:10px 0 18px;text-wrap:pretty}
+.vn{font-size:11px;color:var(--mut);letter-spacing:.12em;text-transform:uppercase}
+.stm{font-family:var(--f-read);font-size:20px;line-height:1.45;margin:10px 0 18px;text-wrap:pretty}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-.btns button{flex:1 1 0;min-width:90px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font:700 16px 'DM Sans',sans-serif}
+.btns button{flex:1 1 0;min-width:90px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font:700 16px var(--f-ui)}
 .btns button.mu{flex-basis:100%;min-height:44px;font-weight:500;font-size:14.5px;color:var(--mut);background:transparent}
 .q2{font-size:14px;color:var(--mut);margin:0 0 8px}
 .pickd{font-size:14px;margin:0 0 10px}
@@ -254,10 +257,10 @@ body{font-family:'DM Sans',-apple-system,system-ui,sans-serif}
 .rv{border-radius:10px;padding:9px 12px;font-size:14.5px;margin:0 0 10px}
 .rv.ok{background:var(--okb);color:var(--ok)}.rv.no{background:var(--nob);color:var(--danger)}.rv.mu{background:var(--soft);color:var(--mut)}
 .ex{font-size:15.5px;line-height:1.55;margin:0 0 10px}
-.card blockquote,.it blockquote{margin:0 0 10px;padding:4px 0 4px 12px;border-left:3px solid var(--line);color:var(--mut);font-family:Literata,Georgia,serif;font-style:italic;font-size:15px;line-height:1.5}
+.card blockquote,.it blockquote{margin:0 0 10px;padding:4px 0 4px 12px;border-left:3px solid var(--line);color:var(--mut);font-family:var(--f-read);font-style:italic;font-size:15px;line-height:1.5}
 .src{display:inline-block;font-size:14px;margin:2px 0 4px;text-underline-offset:2px}
-.nx{display:block;width:100%;margin-top:14px;min-height:50px;border:0;border-radius:12px;background:var(--star);color:#1a1a1a;font:700 16px 'DM Sans',sans-serif}
-.score{display:flex;align-items:baseline;gap:6px;margin:6px 0 4px;font-family:Literata,Georgia,serif}
+.nx{display:block;width:100%;margin-top:14px;min-height:50px;border:0;border-radius:12px;background:var(--star);color:#16221c;font:700 16px var(--f-ui)}
+.score{display:flex;align-items:baseline;gap:6px;margin:6px 0 4px;font-family:var(--f-read)}
 .score b{font-size:54px;line-height:1;font-weight:600}.score span{font-size:22px;color:var(--mut)}
 .cal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
 .cal div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mut)}
@@ -271,25 +274,22 @@ h2.sec{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--m
 .it{border-bottom:1px solid var(--line);padding:2px 0}
 .it summary{list-style:none;display:flex;gap:10px;padding:10px 0;cursor:pointer;font-size:15px;line-height:1.4}
 .it summary::-webkit-details-marker{display:none}
-.mk{flex:0 0 22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:var(--mut)}
+.mk{flex:0 0 22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:var(--bg);background:var(--mut)}
 .it.ok .mk{background:var(--ok)}.it.no .mk{background:var(--danger)}
 .it .body{padding:0 0 12px 32px}
-.fb{margin:18px 0;padding:16px;border-radius:14px;background:var(--soft);font-size:15px;line-height:1.55}
+.fb{margin:18px 0;padding:16px;border-radius:12px;background:var(--soft);font-size:15px;line-height:1.55}
 .fb h2,.fb h3{font-size:15px;margin:14px 0 6px}.fb h2:first-child,.fb h3:first-child{margin-top:0}
 .fb ul{padding-left:20px;margin:0 0 10px}.fb p{margin:0 0 10px}
-.fb .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.fb .k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
 .muted{color:var(--mut);font-size:14px}
-.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:13.5px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s;z-index:6;pointer-events:none}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:13.5px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .2s var(--ease);z-index:6;pointer-events:none}
 .toast.show{opacity:1}
 .empty{color:var(--mut);padding:40px 0;text-align:center}
 </style></head>
-<body>
-<header><div class="bar">
- <a class="brand" href="/" style="color:var(--fg)">← Lukupino</a><span style="flex:1"></span>
- <a class="ico" href="/pistokoe" title="Kaikki pistokokeet" aria-label="Kaikki pistokokeet" style="font-size:14px;text-decoration:none;white-space:nowrap">Kaikki kokeet</a>
-</div></header>
+<body${tila === "lista" ? ' class="navi"' : ""}>
+${tila === "lista" ? ylapalkki("kertaus") + '<div class="pk pkn">' + alanavi("kertaus", "pistokoe") + "</div>" : paluupalkki("Pistokoe", "/pistokoe")}
 <main class="pk" id="app"><div class="empty">Ladataan…</div></main>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const parts=location.pathname.split('/').filter(Boolean);const qid=parts[1]?decodeURIComponent(parts[1]):null;
 const $=s=>document.querySelector(s);
@@ -317,7 +317,7 @@ function dots(){return '<div class="dots">'+I.map(it=>'<i class="'+(it===cur&&it
 const lahto=()=>String(Q.scope||'').startsWith('lähtötaso');
 function head(){return '<div class="ey">'+(lahto()?'Lähtötaso':'Pistokoe')+' · '+pv(Q.created_at)+'</div><h1>'+esc(Q.title)+'</h1>'}
 function draw(){const nxt=I.find(x=>x.answer==null);if(!cur)cur=nxt;if(!cur){yhteenveto();return}
- const it=cur,n=I.length;let h='<div class="card"><div class="vn">Väite '+it.pos+' / '+n+(it.area?' · '+esc(it.area):'')+'</div><p class="stm">'+esc(it.statement)+'</p>';
+ const it=cur,n=I.length;let h='<div class="card"><div class="vn">Väite '+it.pos+'/'+n+(it.area?' · '+esc(it.area):'')+'</div><p class="stm">'+esc(it.statement)+'</p>';
  if(it.answer!=null)h+=reveal(it)+'<button type="button" class="nx" data-nx="1">'+(I.some(x=>x.answer==null)?'Seuraava →':'Katso tulos')+'</button>';
  else if(step==='conf')h+='<p class="pickd">Vastasit: <b>'+(pick===1?'tosi':'epätosi')+'</b></p><p class="q2">Kuinka varma olet?</p><div class="btns"><button type="button" data-c="1">Varma</button><button type="button" data-c="0">Arvaan</button></div><button type="button" class="back" data-back="1">← Vaihda vastausta</button>';
  else h+='<div class="btns"><button type="button" data-a="1">Tosi</button><button type="button" data-a="0">Epätosi</button><button type="button" class="mu" data-a="-1">En muista</button></div>';
