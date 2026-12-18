@@ -158,15 +158,16 @@ async function main() {
 		// 13. Konseptit (7.12.2026): ruudukko ja yksi konsepti galleriaineen ja kaavioineen.
 		konseptit: { ctx: "puhelin", polku: "/konseptit", odota: ".kc img" },
 		konsepti: { ctx: "puhelin", polku: `/konsepti/${id("feynman")}`, odota: "#tx pre.mermaid svg", korkeus: (page) => alareuna(page, "#tx figure.kuva", 20) },
-		// 10. Lisää-paneeli auki.
+		// 10. Lisää-paneeli auki. Leveässä ikkunassa, koska puhelimessa plussaa ei ole (12.12.2026).
 		lisaa: {
-			ctx: "puhelin",
+			ctx: "tyopoyta",
 			polku: "/",
 			odota: "#hylly .shelf",
 			ennen: async (page) => {
 				await page.click(".paanavi .plus");
 				await page.waitForSelector("#add.open");
 			},
+			korkeus: (page) => alareuna(page, "#hylly .shelf", 24, 0),
 		},
 		// 11. Työpöytä: navigaatio yläpalkissa ja hyllyt Konseptit-riviin asti.
 		tyopoyta: { ctx: "tyopoyta", polku: "/", odota: "#hylly .shelf", korkeus: (page) => alareuna(page, "#hylly .shelf", 24, 2) },

@@ -3,8 +3,10 @@
 // (lainausmerkit, lamppu, ruutu, plus) ja jokaisella muulla sivulla oma
 // "← Lukupino" -rivinsä, eikä mistään nähnyt, missä osassa sovellusta ollaan.
 //
-// Neljä nimettyä kohdetta ja lisäys keskellä: Tänään · Kirjasto · + · Opit ·
-// Kertaus. Puhelimessa ne ovat alapalkki, leveällä näytöllä yläpalkissa.
+// Neljä nimettyä kohdetta: Tänään · Kirjasto · Opit · Kertaus. Puhelimessa ne
+// ovat alapalkki, leveällä näytöllä yläpalkissa, jossa rivin lopussa on myös
+// lisäys (+). Puhelimessa plussaa ei ole (12.12.2026): lisäykset tulevat
+// jakovalikon pikakomennosta.
 // Listasivut saavat päänavigaation (ylapalkki), lukusivut pelkän nimetyn
 // paluulinkin (paluupalkki), koska lukiessa palkki veisi tilaa tekstiltä ja
 // lukusivujen oma Tallenna poiminnaksi -palkki on samassa kohdassa.
@@ -60,31 +62,36 @@ header{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px so
 .paanavi a[data-osio]{display:flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border-radius:10px;color:var(--mut);text-decoration:none;font:500 14px var(--f-ui);white-space:nowrap}
 .paanavi a[data-osio]:hover{color:var(--fg);background:var(--soft)}
 .paanavi a[aria-current=page]{color:var(--fg);font-weight:700}
-.paanavi .plus{order:9;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-left:4px;border:0;border-radius:999px;background:var(--pri);color:var(--on-pri);flex:0 0 auto;cursor:pointer}
+.paanavi .plus{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;margin-left:4px;border:0;border-radius:999px;background:var(--pri);color:var(--on-pri);flex:0 0 auto;cursor:pointer}
 .paanavi .plus:hover{opacity:.88}
 .alanavi{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:8px 0 0}
 .alanavi a{display:flex;align-items:center;min-height:44px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--mut);text-decoration:none;font:500 14px var(--f-ui)}
 .alanavi a:hover{color:var(--fg)}
 .alanavi a[aria-current=page]{color:var(--fg);font-weight:700;border-bottom-color:var(--pri)}
 /* Puhelin: päänavigaatio alapalkiksi peukalon alle. Palkki on otsakkeen
-   sisällä (z-index 3), joten paneelit (z-index 20) peittävät sen. */
+   sisällä (z-index 3), joten paneelit (z-index 20) peittävät sen.
+   Plussaa ei näytetä puhelimessa (12.12.2026): omistajan palaute oli, että
+   se on siellä turha, koska kaikki lisäykset tulevat jakovalikon
+   pikakomennosta. Leveässä ikkunassa se jää, koska siellä pikakomentoa ei
+   ole. Lisäys aukeaa puhelimessakin osoitteesta /kirjasto#lisaa. */
 @media(max-width:759px){
  body.navi{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
  .paanavi{position:fixed;left:0;right:0;bottom:0;gap:0;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
  .paanavi a[data-osio]{flex:1 1 0;min-width:0;min-height:48px;padding:0 4px;font-size:13px}
- .paanavi .plus{order:0;width:44px;height:44px;margin:0 4px}
+ .paanavi .plus{display:none}
 }
 `;
 
 /** Listasivun yläpalkki: nimi, päänavigaatio, haku (valinnainen HTML) ja uloskirjautuminen.
  *  lisaa "paikalla": plus avaa lisäyksen samalla sivulla (toggleAdd), muuten se vie Kirjastoon.
+ *  Plus on navigaation viimeisenä ja näkyy vain leveässä ikkunassa.
  *  alla: otsakkeen sisään palkin alle tuleva HTML (lisäyspaneeli). */
 export function ylapalkki(osio: Osio, o: { haku?: string; lisaa?: "paikalla"; alla?: string } = {}): string {
 	const linkki = ([avain, nimi, href]: [Osio, string, string]) => `<a data-osio="${avain}" href="${href}"${avain === osio ? ' aria-current="page"' : ""}>${nimi}</a>`;
 	const plus = o.lisaa === "paikalla" ? `<button type="button" class="plus" onclick="toggleAdd()" aria-label="Lisää" title="Lisää linkki, kirja tai tiedosto">${PLUS}</button>` : `<a class="plus" href="/kirjasto#lisaa" aria-label="Lisää" title="Lisää linkki, kirja tai tiedosto">${PLUS}</a>`;
 	return `<header><div class="bar">
  <a class="brand" href="/">Lukupino</a>
- <nav class="paanavi" aria-label="Päänavigaatio">${OSIOT.slice(0, 2).map(linkki).join("")}${plus}${OSIOT.slice(2).map(linkki).join("")}</nav>
+ <nav class="paanavi" aria-label="Päänavigaatio">${OSIOT.map(linkki).join("")}${plus}</nav>
  ${o.haku ?? '<span class="vali"></span>'}
  <a class="ico" href="/logout" title="Kirjaudu ulos" aria-label="Kirjaudu ulos">${ULOS}</a>
 </div>${o.alla ?? ""}</header>`;

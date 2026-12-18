@@ -89,7 +89,7 @@ siis aina tuoreilta, ja `viikko.png` on aina demon kohdeviikko.
 | `viikko.png` | `/viikko/<ma>` kolme ruutua vierekkäin |
 | `poiminnat.png` | `/poiminnat` |
 | `kirja.png` | `/kirja/<id>` Kirjamuistio |
-| `lisaa.png` | Lisää-paneeli auki |
+| `lisaa.png` | Lisää-paneeli auki 1280 px:n ikkunassa (puhelimessa plussaa ei ole) |
 | `tyopoyta.png` | Tänään 1280 × 800 -ikkunassa: navigaatio yläpalkissa, hyllyt Konseptit-riviin asti |
 | `etusivu-tumma.png` | Tänään tummana |
 | `asennus.png` · `asennus-ulos.png` | `/asennus` kirjautuneena ja kirjautumatta; sivun oma osoite vaihdetaan kuvassa esimerkkiosoitteeksi, eikä tokeneita näy (istunto ei ole tuore) |

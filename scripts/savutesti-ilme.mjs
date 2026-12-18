@@ -301,9 +301,10 @@ try {
 				await avaa(s, polku, "nav.paanavi");
 				const n = await s.evaluate(() => {
 					const nav = document.querySelector("nav.paanavi");
-					return { nimi: nav.getAttribute("aria-label"), lapset: [...nav.children].map((e) => (e.matches(".plus") ? "+" : e.textContent.trim())), nyt: [...nav.querySelectorAll("[aria-current=page]")].map((e) => e.dataset.osio), plus: nav.querySelector(".plus").getAttribute("aria-label"), navi: document.body.classList.contains("navi") };
+					// Puhelimessa plussaa ei näytetä (12.12.2026): lisäykset tulevat jakovalikon pikakomennosta.
+					return { nimi: nav.getAttribute("aria-label"), lapset: [...nav.children].filter((e) => e.getClientRects().length).map((e) => (e.matches(".plus") ? "+" : e.textContent.trim())), nyt: [...nav.querySelectorAll("[aria-current=page]")].map((e) => e.dataset.osio), navi: document.body.classList.contains("navi") };
 				});
-				assert.deepEqual(n, { nimi: "Päänavigaatio", lapset: ["Tänään", "Kirjasto", "+", "Opit", "Kertaus"], nyt: [osio], plus: "Lisää", navi: true }, polku);
+				assert.deepEqual(n, { nimi: "Päänavigaatio", lapset: ["Tänään", "Kirjasto", "Opit", "Kertaus"], nyt: [osio], navi: true }, polku);
 			}
 		});
 		await testi("lukusivuilla ei ole päänavigaatiota vaan nimetty paluulinkki", async () => {
@@ -316,22 +317,30 @@ try {
 		await testi("puhelimessa navigaatio on alapalkki, leveällä yläpalkissa", async () => {
 			const mitat = () => s.evaluate(() => {
 				const nav = document.querySelector("nav.paanavi"), r = nav.getBoundingClientRect();
-				return { position: getComputedStyle(nav).position, yla: Math.round(r.top), ala: Math.round(r.bottom), ikkuna: innerHeight, matalin: Math.min(...[...nav.children].map((e) => Math.round(e.getBoundingClientRect().height))), otsakkeessa: !!nav.closest("header") };
+				return { position: getComputedStyle(nav).position, yla: Math.round(r.top), ala: Math.round(r.bottom), ikkuna: innerHeight, matalin: Math.min(...[...nav.children].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height))), otsakkeessa: !!nav.closest("header") };
 			});
 			await avaa(s, "/tutkimukset", "nav.paanavi");
 			const p = await mitat();
 			assert.equal(p.position, "fixed");
 			assert.equal(p.ala, p.ikkuna);
 			assert.ok(p.matalin >= 44, "välilehden korkeus " + p.matalin);
+			const tasan = await s.evaluate(() => { const k = [...document.querySelector("nav.paanavi").children].map((e) => e.getBoundingClientRect()).filter((r) => r.width); return { kpl: k.length, ero: Math.round(Math.max(...k.map((r) => r.width)) - Math.min(...k.map((r) => r.width))), yht: Math.round(k.reduce((a, r) => a + r.width, 0)), ikkuna: innerWidth }; });
+			assert.equal(tasan.kpl, 4, "alapalkissa on neljä välilehteä");
+			assert.ok(tasan.ero <= 1, "välilehdet ovat yhtä leveitä: ero " + tasan.ero);
+			assert.ok(tasan.yht >= tasan.ikkuna - 16, "välilehdet täyttävät palkin: " + tasan.yht + " / " + tasan.ikkuna);
 			const levea = await konteksti({ leveys: 1280, korkeus: 800 });
 			await avaa(levea.sivu, "/tutkimukset", "nav.paanavi");
 			const l = await levea.sivu.evaluate(() => {
 				const nav = document.querySelector("nav.paanavi");
-				return { position: getComputedStyle(nav).position, yla: Math.round(nav.getBoundingClientRect().top), header: Math.round(document.querySelector("header").getBoundingClientRect().bottom) };
+				const nimi = (e) => (e.matches(".plus") ? "+" : e.textContent.trim());
+				const nakyvat = [...nav.children].filter((e) => e.getClientRects().length);
+				return { position: getComputedStyle(nav).position, yla: Math.round(nav.getBoundingClientRect().top), header: Math.round(document.querySelector("header").getBoundingClientRect().bottom), dom: nakyvat.map(nimi), ruudulla: [...nakyvat].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(nimi) };
 			});
 			await levea.ctx.close();
 			assert.notEqual(l.position, "fixed");
 			assert.ok(l.yla < 80 && l.yla < l.header, JSON.stringify(l));
+			assert.deepEqual(l.ruudulla, ["Tänään", "Kirjasto", "Opit", "Kertaus", "+"], "leveässä ikkunassa plus on rivin lopussa");
+			assert.deepEqual(l.dom, l.ruudulla, "sarkainjärjestys on sama kuin ruudulla");
 		});
 		await testi("alapalkki ei peitä sivun viimeistä riviä", async () => {
 			for (const [polku, odota] of [["/kirjasto", "#out .bm"], ["/tutkimukset", "#lista .tko"], ["/poiminnat", "#out .qt"], ["/", "#hylly .shelf"]]) {
@@ -382,32 +391,39 @@ try {
 			assert.equal(n.hylly, 0);
 			assert.equal(n.luokka, "navi kirjasto");
 		});
-		await testi("plus avaa lisäyksen", async () => {
-			await avaa(s, "/", "nav.paanavi .plus");
-			await s.locator("nav.paanavi .plus").click();
-			await s.waitForSelector("#add.open");
-			assert.equal(await s.evaluate(() => document.activeElement && document.activeElement.name), "url");
-			await avaa(s, "/tutkimukset", "nav.paanavi .plus");
-			await s.locator("nav.paanavi .plus").click();
-			await s.waitForFunction(() => location.pathname === "/kirjasto");
-			await s.waitForSelector("#add.open");
-			await s.waitForSelector("#out .bm");
+		await testi("leveässä ikkunassa plus avaa lisäyksen", async () => {
+			const { ctx: lctx, sivu: l } = await konteksti({ leveys: 1280, korkeus: 800 });
+			try {
+				await avaa(l, "/", "nav.paanavi .plus");
+				await l.locator("nav.paanavi .plus").click();
+				await l.waitForSelector("#add.open");
+				assert.equal(await l.evaluate(() => document.activeElement && document.activeElement.name), "url");
+				await avaa(l, "/tutkimukset", "nav.paanavi .plus");
+				await l.locator("nav.paanavi .plus").click();
+				await l.waitForFunction(() => location.pathname === "/kirjasto");
+				await l.waitForSelector("#add.open");
+				await l.waitForSelector("#out .bm");
+			} finally {
+				await lctx.close();
+			}
 		});
 		await testi("lisäys Tänään-sivulla näyttää uuden kortin Kirjastossa", async () => {
 			const nimi = "Ilmeen savutestin kirja " + Date.now();
+			const { ctx: lctx, sivu: l } = await konteksti({ leveys: 1280, korkeus: 800 });
 			try {
-				await avaa(s, "/", "#hylly .shelf");
-				await s.locator("nav.paanavi .plus").click();
-				await s.locator("#add input[name=url]").fill(nimi);
-				await s.locator("#add button[type=submit]").click();
-				await s.waitForFunction(() => location.pathname === "/kirjasto");
-				await s.waitForSelector("#out .bm.new");
-				const n = await s.evaluate(() => ({ uusi: document.querySelector("#out .bm.new .t").textContent, kpl: document.querySelectorAll("#out .bm").length, viesti: document.querySelector("#addmsg").textContent }));
+				await avaa(l, "/", "#hylly .shelf");
+				await l.locator("nav.paanavi .plus").click();
+				await l.locator("#add input[name=url]").fill(nimi);
+				await l.locator("#add button[type=submit]").click();
+				await l.waitForFunction(() => location.pathname === "/kirjasto");
+				await l.waitForSelector("#out .bm.new");
+				const n = await l.evaluate(() => ({ uusi: document.querySelector("#out .bm.new .t").textContent, kpl: document.querySelectorAll("#out .bm").length, viesti: document.querySelector("#addmsg").textContent }));
 				assert.equal(n.uusi, nimi);
 				assert.ok(n.kpl > 1, "lista latautui: " + n.kpl);
 				assert.match(n.viesti, /Kirja lisätty/);
-				assert.equal(await s.evaluate((t) => [...document.querySelectorAll("#out .bm .t")].filter((e) => e.textContent === t).length, nimi), 1, "kortti on listassa kerran");
+				assert.equal(await l.evaluate((t) => [...document.querySelectorAll("#out .bm .t")].filter((e) => e.textContent === t).length, nimi), 1, "kortti on listassa kerran");
 			} finally {
+				await lctx.close();
 				for (const b of (await api("/api/export")).bookmarks.filter((x) => x.title === nimi)) await ui(`/ui/bookmark/${b.id}/delete`, { method: "POST" });
 			}
 		});
@@ -927,7 +943,7 @@ try {
 			});
 			await testi("tiedoston lisäys Tänään-sivulla näyttää uuden kortin Kirjastossa", async () => {
 				const nimi = "ilme-savutesti-" + Date.now() + ".txt";
-				const { ctx, sivu } = await konteksti();
+				const { ctx, sivu } = await konteksti({ leveys: 1280, korkeus: 800 });
 				try {
 					await avaa(sivu, "/", "#hylly .shelf");
 					await sivu.locator("nav.paanavi .plus").click();

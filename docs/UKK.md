@@ -39,6 +39,13 @@ Välilehdelle *Kirjasto* (`/kirjasto`). Etusivu on nyt *Tänään*: hyllyt ja
 viikon pistokoe. Haku ja uuden tallennuksen lisäys vievät Kirjastoon
 itsestään (11.12.2026). → [KAYTTO](KAYTTO.md#navigaatio-tänään-kirjasto-opit-kertaus-11122026)
 
+**Miksi puhelimessa ei ole plussaa?**
+Koska puhelimessa lisätään jakovalikon pikakomennolla, ja nappi vei alapalkista
+tilaa turhaan (12.12.2026). Leveässä ikkunassa **+** on navigaation lopussa.
+Jos haluat puhelimessa lisätä esimerkiksi kirjan nimellä, avaa osoite
+`/kirjasto#lisaa` tai pyydä Claudelta (`add-book`).
+→ [KAYTTO](KAYTTO.md#navigaatio-tänään-kirjasto-opit-kertaus-11122026)
+
 **Mistä Poiminnat, Konseptit, Pistokoe ja Viikko löytyvät?**
 *Opit* → Tutkimukset · Konseptit · Poiminnat. *Kertaus* → Pistokoe · Viikko.
 Osoitteet ovat ennallaan (`/poiminnat`, `/konseptit`, `/pistokoe`, `/viikko`).

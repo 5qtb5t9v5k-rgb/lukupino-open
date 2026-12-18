@@ -108,7 +108,8 @@ tokeniasi.
   tarvita.
 - Pelkkä teksti ilman linkkiä (esim. kirjan nimi) menee tiedostohaaraan,
   eikä sitä ole testattu. Kirjan voi lisätä nimellä selaus-UI:n
-  *Lisää*-kentästä tai Claudelta (`add-book`).
+  *Lisää*-kentästä (leveässä ikkunassa **+**, puhelimessa osoite
+  `/kirjasto#lisaa`) tai Claudelta (`add-book`).
 
 ## 3. Testaa kolmella jaolla
 

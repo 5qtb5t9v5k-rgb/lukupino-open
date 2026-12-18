@@ -72,9 +72,9 @@ ikkunassa yläpalkissa.
 |---|---|---|
 | **Tänään** | `/` | Hyllyt: pistokoe, kesken olevat, uusimmat tutkimukset ja konseptit, kuunneltavat, Perehdy, helmet, luettavaa |
 | **Kirjasto** | `/kirjasto` | Kaikki tallennukset kuukausittain, suodattimet (*Kesken*, *Parhaat*, *Perehdy*, listat, tyyppi) ja haku |
-| **+** | | Lisää linkki, kirjan nimi tai tiedosto. Muilla sivuilla plus vie Kirjastoon ja avaa lisäyksen |
 | **Opit** | `/tutkimukset` | Tutkimukset · Konseptit · Poiminnat |
 | **Kertaus** | `/pistokoe` | Pistokoe · Viikko |
+| **+** | | Vain leveässä ikkunassa, navigaation lopussa: lisää linkki, kirjan nimi tai tiedosto. Muilla sivuilla plus vie Kirjastoon ja avaa lisäyksen. Puhelimessa plussaa ei ole (12.12.2026), koska lisäykset tulevat jakovalikon pikakomennosta ([IPHONE.md](IPHONE.md)); lisäys aukeaa sielläkin osoitteesta `/kirjasto#lisaa` |
 
 Haku on Tänään- ja Kirjasto-sivun yläreunassa. Kun kirjoitat hakuun tai
 lisäät jotain Tänään-sivulla, näkymä vaihtuu Kirjastoon ja näyttää tuloksen
@@ -180,9 +180,11 @@ Haku ja MCP: `media:kirja`, `media:podcast,video`, `progress:kesken`,
 
 ## Tiedostot
 
-<p align="center"><img src="kuvat/lisaa.png" width="280" alt="Lisää-paneeli: osoite ja tiedostojen pudotusalue"></p>
+<p align="center"><img src="kuvat/lisaa.png" width="640" alt="Lisää-paneeli leveässä ikkunassa: osoite ja tiedostojen pudotusalue"></p>
 
-Selaus-UI:n **Lisää**-paneelissa on osoitekentän alla pudotusalue: valitse
+Leveässä ikkunassa navigaation **+** avaa **Lisää**-paneelin (puhelimessa
+tiedostot tallennetaan jakovalikon pikakomennolla, [IPHONE.md](IPHONE.md)).
+Paneelissa on osoitekentän alla pudotusalue: valitse
 tiedostot, raahaa ne siihen, tai **liitä leikepöydältä** (näyttökuva menee
 talteen ilman välitallennusta).
 
