@@ -65,6 +65,8 @@ async function main() {
 	if (!kokeet.length) throw new Error("Pistokoetta ei löytynyt — aja seed.mjs");
 	const koe = kokeet[0];
 	const viikko = kohdeviikko();
+	const kuuntelulista = (await pyynto(vars, "/api/omalistat")).listat.find((l) => l.nimi === "Kuuntelulista");
+	if (!kuuntelulista) throw new Error("Kuuntelulistaa ei löytynyt — aja seed.mjs");
 
 	// Google Fonts haetaan verkosta. Agenttiympäristössä selaimen on käytettävä
 	// samaa välityspalvelinta kuin muutkin työkalut; localhost ohitetaan.
@@ -100,6 +102,8 @@ async function main() {
 		etusivu: { ctx: "puhelin", polku: "/", odota: "#hylly .shelf", korkeus: (page) => alareuna(page, "#hylly .shelf", 8, 3) },
 		// 15. Kirjasto (11.12.2026): suodattimet ja kaksi ensimmäistä korttia.
 		kirjasto: { ctx: "puhelin", polku: "/kirjasto", odota: "#out .bm", korkeus: (page) => alareuna(page, "#out .bm", 16, 1) },
+		// 17. Oma lista (20.12.2026): seed.mjs:n kuuntelulista podcasteista ja videoista.
+		omalista: { ctx: "puhelin", polku: `/omalista/${kuuntelulista.id}`, odota: "#ol li" },
 		// 2. Kortti alapaneelissa, kuten Luettavaa-rivin napautuksesta.
 		kortti: {
 			ctx: "puhelin",

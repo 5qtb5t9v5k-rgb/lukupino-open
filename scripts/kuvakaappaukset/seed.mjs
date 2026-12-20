@@ -97,7 +97,7 @@ async function main() {
 		throw new Error(`Paikallisessa kannassa on jo ${ennen.total} tallennusta. Aja uudelleen lipulla --tyhjenna, jos ne saa poistaa (vain paikallinen kanta).`);
 	}
 	console.log("Tyhjennetään paikallinen kanta…");
-	sql(["DELETE FROM quiz_items;", "DELETE FROM quizzes;", "DELETE FROM quotes;", "DELETE FROM konseptit;", "DELETE FROM research;", "DELETE FROM transcripts;", "DELETE FROM bookmarks;", "DELETE FROM lists;"]);
+	sql(["DELETE FROM quiz_items;", "DELETE FROM quizzes;", "DELETE FROM quotes;", "DELETE FROM konseptit;", "DELETE FROM research;", "DELETE FROM transcripts;", "DELETE FROM omat_listarivit;", "DELETE FROM omat_listat;", "DELETE FROM bookmarks;", "DELETE FROM lists;"]);
 
 	// 1. Tallennukset ja listat. /api/import säilyttää annetun tallennusajan.
 	const ajat = new Map(demo.tallennukset.map((t) => [t.avain, aika(t.tallennettu, nyt)]));
@@ -151,6 +151,11 @@ async function main() {
 		},
 	});
 	if (up.missing?.length) throw new Error("Päivitys ei löytänyt: " + up.missing.join(", "));
+
+	// 2b. Oma lista (20.12.2026): kuuntelulista podcasteista ja videoista, samalla
+	//     haulla kuin agentti tekisi sen (add-to-playlist query).
+	const ol = await api("/api/omalistat/lisaa", { method: "POST", body: { nimi: "Kuuntelulista", haku: "media:podcast,video" } });
+	if (!ol.lisatty) throw new Error("Kuuntelulista jäi tyhjäksi: " + ol.message);
 
 	// 3. Litteraatit.
 	for (const t of demo.tallennukset.filter((x) => x.litteraatti)) {

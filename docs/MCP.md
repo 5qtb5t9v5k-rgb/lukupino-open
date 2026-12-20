@@ -104,14 +104,15 @@ Tämä ei vaadi sinulta mitään: [routines/README.md](../routines/README.md).
 
 ## Työkalut
 
-26 työkalua. Täysi kuvaus: [KAYTTO.md](KAYTTO.md#mcp-työkalut).
+32 työkalua. Täysi kuvaus: [KAYTTO.md](KAYTTO.md#mcp-työkalut).
 
 | Ryhmä | Työkalut |
 |---|---|
 | Haku ja luku | `search-bookmarks`, `get-bookmark`, `get-bookmark-content`, `get-transcript`, `search-quotes`, `get-research`, `get-stats` |
 | Lisäys | `create-bookmark`, `add-book`, `add-note`, `add-quote`, `attach-file` |
 | Muokkaus | `update-bookmark`, `delete-bookmark` |
-| Listat | `get-lists`, `get-list-bookmarks`, `add-bookmark-to-list`, `remove-bookmark-from-list` |
+| Listat (aiheet) | `get-lists`, `get-list-bookmarks`, `add-bookmark-to-list`, `remove-bookmark-from-list` |
+| Omat listat | `get-playlists`, `get-playlist`, `add-to-playlist`, `remove-from-playlist`, `move-in-playlist`, `delete-playlist` |
 | Tutkimus | `request-research`, `save-research` |
 | Konseptit | `get-concept`, `save-concept` |
 | Pistokoe | `list-quizzes`, `get-quiz`, `create-quiz`, `save-quiz-feedback` |

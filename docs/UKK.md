@@ -56,6 +56,14 @@ Napauta kortissa tyyppiä tai tilaa (esim. *Artikkeli · Kesken*). Paneelista
 valitaan arvio, tila ja tyyppi. Kortin pudotusvalikot poistuivat 11.12.2026.
 → [KAYTTO](KAYTTO.md#mediatyyppi-ja-lukutila)
 
+**Miten teen kuuntelulistan?**
+Pyydä agenttia: *"Vie kaikki vuoden 2026 Spotify-jaksot listalle
+Kuuntelulista."* Se luo oman listan (MCP `add-to-playlist`), joka näkyy
+Kirjastossa rivillä *Omat listat* ja omalla sivullaan. Jakso avautuu sivulta
+Spotifyssa. Oma lista ei muuta tallennuksen aihetta. Sivulla ei muokata:
+järjestys ja poistot tehdään agentilla (20.12.2026).
+→ [KAYTTO](KAYTTO.md#omat-listat-20122026)
+
 **Voiko värit tai tumman tilan valita itse?**
 Tumma tila seuraa laitteen asetusta; omaa valitsinta ei ole. Litteraatti ja
 Viikko ovat aina tummia. Värit ja fontit ovat yhdessä tiedostossa

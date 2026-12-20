@@ -21,6 +21,7 @@ Lukupino is a personal reading inbox: one Cloudflare Worker (TypeScript, Hono) w
 | `src/research.ts`, `tutkimus.ts`, `tutkimukset.ts` | Research storage (text, one-sentence `ydin`, three `nostot`, word and figure counts), markdown render, SVG sanitizer, reading page, share/PDF page, research card and `/tutkimukset` |
 | `src/aiheet.ts` | Topic colours: a bookmark's first list is its topic; one palette for research cards and Konseptit |
 | `src/konseptit.ts`, `konseptisivut.ts` | Konseptit: X and social saves as concept cards with original images (`/konseptit`, `/konsepti/:id`) |
+| `src/omatlistat.ts`, `omalistasivu.ts` | Omat listat: the owner's ordered playlists (e.g. a listening list), separate from topic lists. All logic and Finnish errors in `omatlistat.ts`; REST `/api/omalistat…`, MCP `*-playlist` and the page `/omalista/:id` are thin wrappers. Shown as a row in Kirjasto |
 | `src/pistokoe.ts`, `quotes.ts`, `transcripts.ts`, `viikko.ts`, `kirja.ts`, `lukija.ts`, `litteraatti.ts` | Feature pages and their data |
 | `src/github-handler.ts`, `workers-oauth-utils.ts`, `utils.ts`, `session.ts` | Auth (GitHub OAuth upstream, CSRF-bound state, HMAC session cookie) |
 | `migrations/` | D1 schema, append-only |
@@ -29,6 +30,7 @@ Lukupino is a personal reading inbox: one Cloudflare Worker (TypeScript, Hono) w
 | `docs/` | Human docs + `kuvat/` screenshots |
 | `scripts/kuvakaappaukset/` | Reproducible demo data + screenshots for docs |
 | `scripts/savutesti-tutkimus.mjs` | Smoke test for research: REST, `/ui/*`, pages and a Playwright pass over `/`, `/tutkimukset` and `/tutkimus/:id`. Local dev server only |
+| `scripts/savutesti-omat-listat.mjs` | Smoke test for Omat listat: REST (group `rest`), `/ui` data and login (`ui`), and a Playwright pass over the Kirjasto row and `/omalista/:id` (`selain`). Local dev server only |
 | `scripts/savutesti-ilme.mjs` | Smoke test for the look: a Playwright pass over every page checking theme tokens, fonts, contrast, navigation, cards without dropdowns and the audit polish (icons, radii, touch targets, focus ring, plurals). Groups: `teema`, `kuori`, `kortti`, `viimeistely`, `katselmus`. Local dev server only |
 
 ## Commands
@@ -41,6 +43,7 @@ npx wrangler d1 migrations apply DB --local
 npx wrangler dev --local           # http://localhost:8788
 node scripts/savutesti-tutkimus.mjs  # research smoke test against that server (refuses any other host); run it when you touch research
 node scripts/savutesti-ilme.mjs      # look smoke test (theme, navigation, cards, polish); run it when you touch any page's HTML or CSS
+node scripts/savutesti-omat-listat.mjs  # Omat listat smoke test (REST, /ui, Kirjasto row, list page); run it when you touch playlists
 npx wrangler deploy                # production (owner's account)
 npx wrangler d1 migrations apply DB --remote
 ```

@@ -9,6 +9,7 @@ import { addQuote, exportQuotes, syncQuotesFromNote } from "./quotes";
 import { MAX_TRANSCRIPT, deleteTranscript, getTranscript, markUnavailable, putTranscript } from "./transcripts";
 import { MAX_RESEARCH, getResearch, listTutkimukset, markResearchFailed, putResearch, requestResearch, setYdin, tarkistaYdin, wantsResearch } from "./research";
 import { deleteKonsepti, getKonsepti, putKonsepti, tarkistaKonsepti } from "./konseptit";
+import { haeLista, idsHaulla, lisaaListalle, listanRivit, omatListat, onVirhe, poistaLista, poistaListalta, siirraListalla, tarkistaNimi, vieOmatListat } from "./omatlistat";
 import { MAX_FEEDBACK, createQuiz, dueRepeats, getQuiz, listQuizzes, putFeedback } from "./pistokoe";
 import { MAX_FILE_BYTES, deleteFile, disposition, getFile, guessType, isImage, isReadableDoc, migrateFileToR2, newFileKey, putFile, storageBackend, isolationHeaders } from "./files";
 
@@ -56,8 +57,16 @@ api.use("/api/*", async (c, next) => {
 	if (!rooli) {
 		return c.json({ error: "unauthorized", message: "✗ Tunnistautuminen epäonnistui — tarkista Authorization-otsikko" }, 401);
 	}
-	if (rooli === "rutiini" && new URL(c.req.url).pathname === "/api/import") {
+	// Polku dekoodattuna (c.req.path), koska reititys käyttää sitä: raaka polku
+	// /api/%69mport ei ollut "/api/import", mutta reititys vei sen tuontiin
+	// (katselmointi 20.12.2026, toistettu wrangler devissä).
+	const polku = c.req.path;
+	if (rooli === "rutiini" && polku === "/api/import") {
 		return c.json({ error: "forbidden", message: "✗ Rutiinin token ei saa tuoda tallennuksia" }, 403);
+	}
+	// Omat listat ovat omistajan kokoamia (20.12.2026): rutiini saa lukea, ei muuttaa.
+	if (rooli === "rutiini" && c.req.method !== "GET" && polku.startsWith("/api/omalistat")) {
+		return c.json({ error: "forbidden", message: "✗ Rutiinin token ei saa muuttaa omia listoja" }, 403);
 	}
 	c.set("rooli", rooli);
 	await next();
@@ -413,6 +422,7 @@ export async function deleteBookmark(env: Env, id: string): Promise<boolean> {
 			env.DB.prepare("DELETE FROM transcripts WHERE bookmark_id = ?").bind(id),
 			env.DB.prepare("DELETE FROM research WHERE bookmark_id = ?").bind(id),
 			env.DB.prepare("DELETE FROM konseptit WHERE bookmark_id = ?").bind(id),
+			env.DB.prepare("DELETE FROM omat_listarivit WHERE bookmark_id = ?").bind(id),
 		]);
 	}
 	if (ok) {
@@ -561,7 +571,57 @@ api.post("/api/import", async (c) => {
 api.get("/api/export", async (c) => {
 	const db = new Db(c.env.DB);
 	const data = await db.exportAll();
-	return c.json({ exportedAt: new Date().toISOString(), ...data, quotes: await exportQuotes(c.env.DB) });
+	return c.json({ exportedAt: new Date().toISOString(), ...data, quotes: await exportQuotes(c.env.DB), omat_listat: await vieOmatListat(c.env.DB) });
+});
+
+/**
+ * Omat listat (20.12.2026): samat toiminnot kuin MCP:n *-playlist-työkaluilla,
+ * koska MCP ei rekisteröidy paikallisessa kehityspalvelimessa ja logiikka
+ * testataan tätä kautta (scripts/savutesti-omat-listat.mjs). Logiikka ja
+ * virheet: src/omatlistat.ts. Rutiinin token saa vain lukea (väliohjelma yllä).
+ */
+const listaaEi = (nimi: unknown) => ({ error: "not found", message: `✗ Listaa ei ole: ${String(nimi ?? "")}` });
+const huono = (error: string) => ({ error: "bad request", message: "✗ " + error });
+
+api.get("/api/omalistat", async (c) => {
+	const listat = await omatListat(c.env.DB);
+	return c.json({ listat, message: `${listat.length} omaa listaa` });
+});
+api.get("/api/omalistat/rivit", async (c) => {
+	const nimi = c.req.query("nimi") ?? "";
+	const n = tarkistaNimi(nimi);
+	const lista = onVirhe(n) ? null : await haeLista(c.env.DB, { nimi: n });
+	if (!lista) return c.json(listaaEi(nimi), 404);
+	return c.json({ lista, rivit: await listanRivit(c.env.DB, lista.id), message: `${lista.nimi}: ${lista.maara} tallennusta` });
+});
+api.post("/api/omalistat/lisaa", async (c) => {
+	const body = await c.req.json<{ nimi?: unknown; ids?: unknown; haku?: unknown }>().catch(() => ({}) as { nimi?: unknown; ids?: unknown; haku?: unknown });
+	const n = tarkistaNimi(body.nimi);
+	if (onVirhe(n)) return c.json(huono(n.error), 400);
+	if ((body.ids === undefined) === (body.haku === undefined)) return c.json(huono("Anna joko ids (tunnisteet) tai haku (hakuehto), ei molempia."), 400);
+	const ids = body.ids !== undefined ? body.ids : await idsHaulla(new Db(c.env.DB), body.haku as string);
+	if (onVirhe(ids)) return c.json(huono(ids.error), 400);
+	const r = await lisaaListalle(c.env.DB, n, ids as string[]);
+	if (onVirhe(r)) return c.json(huono(r.error), 400);
+	return c.json({ ...r, message: `✓ Lisätty ${r.lisatty} listalle ${r.lista.nimi} (nyt ${r.lista.maara})` });
+});
+api.post("/api/omalistat/poista", async (c) => {
+	const body = await c.req.json<{ nimi?: string; id?: string }>().catch(() => ({}) as { nimi?: string; id?: string });
+	const r = await poistaListalta(c.env.DB, body.nimi ?? "", body.id ?? "");
+	if (r === null) return c.json(listaaEi(body.nimi), 404);
+	return c.json({ poistettu: r, message: r ? "✓ Poistettu listalta" : "Tallennus ei ollut listalla" });
+});
+api.post("/api/omalistat/siirra", async (c) => {
+	const body = await c.req.json<{ nimi?: string; id?: string; paikka?: number }>().catch(() => ({}) as { nimi?: string; id?: string; paikka?: number });
+	const r = await siirraListalla(c.env.DB, body.nimi ?? "", body.id ?? "", body.paikka as number);
+	if (r === null) return c.json({ error: "not found", message: "✗ Listaa ei ole tai tallennus ei ole listalla" }, 404);
+	if (onVirhe(r)) return c.json(huono(r.error), 400);
+	return c.json({ rivit: r, message: `✓ Siirretty kohtaan ${r.find((x) => x.id === body.id)?.paikka}/${r.length}` });
+});
+api.post("/api/omalistat/poista-lista", async (c) => {
+	const body = await c.req.json<{ nimi?: string }>().catch(() => ({}) as { nimi?: string });
+	const r = await poistaLista(c.env.DB, body.nimi ?? "");
+	return c.json({ poistettu: r, message: r ? "✓ Lista poistettu, tallennukset jäivät" : "Listaa ei ollut" });
 });
 
 /**

@@ -78,7 +78,8 @@ siis aina tuoreilta, ja `viikko.png` on aina demon kohdeviikko.
 | Kuva | Näkymä |
 |---|---|
 | `etusivu.png` | Tänään (`/`): hyllyt *Kuuntele ja katso* -riviin asti ja alapalkin navigaatio |
-| `kirjasto.png` | Kirjasto (`/kirjasto`): suodattimet ja kaksi ensimmäistä korttia (11.12.2026) |
+| `kirjasto.png` | Kirjasto (`/kirjasto`): *Omat listat* -rivi, suodattimet ja kaksi ensimmäistä korttia (11.12.2026, rivi 20.12.2026) |
+| `omalista.png` | `/omalista/<id>`: demon *Kuuntelulista* (podcastit ja videot, `seed.mjs`) (20.12.2026) |
 | `kortti.png` | Kortti alapaneelissa (arvio, tila, toiminnot, Tutkimus-linkki) |
 | `litteraatti.png` | `/litteraatti/<id>` ensimmäiseen korostukseen asti |
 | `lue.png` | `/lue/<id>` korostuksineen |

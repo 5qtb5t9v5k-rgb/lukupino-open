@@ -188,7 +188,8 @@ async function sivut() {
 	const koe = (await ui("/ui/quiz?limit=1")).quizzes[0];
 	const lit = (await haku("has:transcript"))[0];
 	const kirja = (await haku("media:kirja"))[0];
-	if (!tut || !kon || !koe || !lit || !kirja) throw new Error("Demodata puuttuu — aja: node scripts/kuvakaappaukset/seed.mjs --tyhjenna");
+	const omaLista = (await ui("/ui/omalistat")).listat[0];
+	if (!tut || !kon || !koe || !lit || !kirja || !omaLista) throw new Error("Demodata puuttuu — aja: node scripts/kuvakaappaukset/seed.mjs --tyhjenna");
 	return [
 		["Tänään", "/", "lista", "#hylly .shelf"],
 		["Kirjasto", "/kirjasto", "lista", "#out .bm"],
@@ -202,6 +203,7 @@ async function sivut() {
 		["Kirja", "/kirja/" + kirja.id, "luku", "h1"],
 		["Litteraatti", "/litteraatti/" + lit.id, "luku", ".lt h1"],
 		["Lukija", "/lue/" + oma.id, "luku", "h1"],
+		["Oma lista", "/omalista/" + omaLista.id, "luku", ".ol li"],
 		["Tiedosto", "/ui/view/testi.txt?t=Testi", "muu", ".bar"],
 		["Asennus", "/asennus", "muu", "h1"],
 	];
@@ -292,7 +294,7 @@ try {
 	if (!ohita) {
 		const LISTAT = [["/", "tanaan"], ["/kirjasto", "kirjasto"], ["/tutkimukset", "opit"], ["/konseptit", "opit"], ["/poiminnat", "opit"], ["/pistokoe", "kertaus"]];
 		const polkuOf = (nimi) => SIVUT.find(([n]) => n === nimi)[1];
-		const LUKU = [["Tutkimus", "Tutkimukset", "/tutkimukset"], ["Konsepti", "Konseptit", "/konseptit"], ["Pistokoe", "Pistokoe", "/pistokoe"], ["Kirja", "Lukupino", "/"], ["Litteraatti", "Lukupino", "/"], ["Lukija", "Lukupino", "/"]];
+		const LUKU = [["Tutkimus", "Tutkimukset", "/tutkimukset"], ["Konsepti", "Konseptit", "/konseptit"], ["Pistokoe", "Pistokoe", "/pistokoe"], ["Kirja", "Lukupino", "/"], ["Litteraatti", "Lukupino", "/"], ["Lukija", "Lukupino", "/"], ["Oma lista", "Kirjasto", "/kirjasto"]];
 		const { ctx, sivu: s } = await konteksti();
 		const pathname = () => s.evaluate(() => location.pathname);
 

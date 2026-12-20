@@ -24,6 +24,7 @@ Esimerkkien `https://<osoitteesi>` on oman asennuksesi osoite, esim.
 - [Omin sanoin ja kirjamuistio](#omin-sanoin--oppimiskerros)
 - [Tutkimus](#tutkimus--jaa-numerolla-4-20102026)
 - [Konseptit](#konseptit--x-ja-some-avattuina-kuvineen-7122026)
+- [Omat listat](#omat-listat-20122026)
 - [Pistokoe](#pistokoe-20102026)
 - [Viikko mediassa](#viikko-mediassa-22102026)
 - [Kysy Claudelta](#kysy-claudelta-27102026)
@@ -71,7 +72,7 @@ ikkunassa yläpalkissa.
 | Välilehti | Osoite | Mitä siellä on |
 |---|---|---|
 | **Tänään** | `/` | Hyllyt: pistokoe, kesken olevat, uusimmat tutkimukset ja konseptit, kuunneltavat, Perehdy, helmet, luettavaa |
-| **Kirjasto** | `/kirjasto` | Kaikki tallennukset kuukausittain, suodattimet (*Kesken*, *Parhaat*, *Perehdy*, listat, tyyppi) ja haku |
+| **Kirjasto** | `/kirjasto` | Kaikki tallennukset kuukausittain, [*Omat listat*](#omat-listat-20122026) (kun niitä on), suodattimet (*Kesken*, *Parhaat*, *Perehdy*, listat, tyyppi) ja haku |
 | **Opit** | `/tutkimukset` | Tutkimukset · Konseptit · Poiminnat |
 | **Kertaus** | `/pistokoe` | Pistokoe · Viikko |
 | **+** | | Vain leveässä ikkunassa, navigaation lopussa: lisää linkki, kirjan nimi tai tiedosto. Muilla sivuilla plus vie Kirjastoon ja avaa lisäyksen. Puhelimessa plussaa ei ole (12.12.2026), koska lisäykset tulevat jakovalikon pikakomennosta ([IPHONE.md](IPHONE.md)); lisäys aukeaa sielläkin osoitteesta `/kirjasto#lisaa` |
@@ -79,7 +80,7 @@ ikkunassa yläpalkissa.
 Haku on Tänään- ja Kirjasto-sivun yläreunassa. Kun kirjoitat hakuun tai
 lisäät jotain Tänään-sivulla, näkymä vaihtuu Kirjastoon ja näyttää tuloksen
 tai uuden kortin. Lukusivuilla (tutkimus, konsepti, litteraatti, lukunäkymä,
-kirjamuistio, pistokoe) navigaation tilalla on nimetty paluulinkki, esimerkiksi
+kirjamuistio, pistokoe, oma lista) navigaation tilalla on nimetty paluulinkki, esimerkiksi
 *← Tutkimukset*. Tutkimuksen, konseptin, litteraatin, lukunäkymän ja kirjamuistion oikeassa
 yläkulmassa on lainausmerkki, joka vie Poimintoihin.
 
@@ -460,6 +461,49 @@ Rajapinta (bearer):
   `name`) liittää kuvia olemassa olevaan tallennukseen; saman niminen ohitetaan
 - Haussa `konsepti:any|konsepti|lyhyt` (`-konsepti:any` = jono)
 
+## Omat listat (20.12.2026)
+
+<p align="center"><img src="kuvat/omalista.png" width="280" alt="Oma lista: kuuntelulista järjestysnumeroin, kansikuvin ja tyypeittäin"></p>
+
+Omat listat ovat itse koottuja, järjestettyjä listoja, esimerkiksi
+kuuntelulista podcast-jaksoista tai lukulista lomalle. Ne ovat erillään
+aiheista (kortin lista ja väri): tallennuksen vieminen omalle listalle ei
+muuta sen aihetta, ja sama tallennus voi olla monella listalla.
+
+Listat kootaan agentilla (Claude-liitin tai Claude Code, MCP). Esimerkkejä:
+
+- *"Vie kaikki vuoden 2026 Spotify-jaksot listalle Kuuntelulista."*
+- *"Siirrä Lukulamppu-jakso Kuuntelulistan alkuun."*
+- *"Poista Kuuntelulistalta Hans Roslingin TED-puhe."*
+- *"Mitä Kuuntelulistalla on?"*
+
+Agentti käyttää [MCP-työkaluja](#mcp-työkalut) `add-to-playlist`,
+`move-in-playlist`, `remove-from-playlist`, `delete-playlist`, `get-playlist`
+ja `get-playlists`. Lisäys ottaa joko tallennusten tunnisteet tai haun
+(samat rajaukset kuin haussa, esim. `media:podcast after:2026-01-01`). Haun
+osumat lisätään vanhimmasta uusimpaan listan loppuun, ja jo listalla olevat
+ohitetaan. Lista syntyy, kun siihen lisätään ensimmäinen tallennus. Nimi on
+sama kirjainkoosta riippumatta (*Kuuntelulista* = *kuuntelulista*). Rajat:
+enintään 200 tallennusta kerralla ja 500 listalla.
+
+Listat näkyvät **Kirjastossa** omalla rivillään *Omat listat* (vain kun
+listoja on), ja jokaisella listalla on oma sivunsa `/omalista/<id>`. Sivulla
+tallennukset ovat listan järjestyksessä: podcast, video ja muut avautuvat
+lähteessään (esim. Spotifyssa) uuteen välilehteen, artikkeli Lukupinon
+lukunäkymään, jos sen teksti on haettu (muuten lähteeseen, kuten
+Kirjastossa). Sivulla ei muokata; muutokset tehdään agentilla. Kun tallennus
+poistetaan, se katoaa myös listoilta.
+
+Rajapinta (bearer `CAPTURE_TOKEN`; rutiinin token saa vain lukea):
+
+- `GET /api/omalistat` · `GET /api/omalistat/rivit?nimi=<nimi>`
+- `POST /api/omalistat/lisaa` `{nimi, ids}` tai `{nimi, haku}` ·
+  `POST /api/omalistat/poista` `{nimi, id}` ·
+  `POST /api/omalistat/siirra` `{nimi, id, paikka}` ·
+  `POST /api/omalistat/poista-lista` `{nimi}`
+- Vienti (`/api/export`) sisältää listat kentässä `omat_listat` (nimi ja
+  tunnisteet järjestyksessä). Tuonti (`/api/import`) ei palauta niitä.
+
 ## Pistokoe (20.10.2026)
 
 <p align="center"><img src="kuvat/pistokoe.png" width="280" alt="Pistokoe: vastaus, perustelu ja lähde"></p>
@@ -609,6 +653,16 @@ Lisätty 17.10.2026 (omia, ei Karakeepissa):
   tallennukseen (näkyy kortissa, päivätty rivi muistiinpanoihin), ilman sitä
   omaksi tallennuksekseen (HTML:stä teksti otteeksi, rutiini tiivistää).
   Tyypillisesti claude.ai:ssa tehty artefakti, esim. yhteenveto kirjasta.
+
+- `get-playlists` · `get-playlist` · `add-to-playlist` ·
+  `remove-from-playlist` · `move-in-playlist` · `delete-playlist`
+  (20.12.2026) — [omat listat](#omat-listat-20122026), esim. kuuntelulista.
+  Erillään aiheista (`get-lists`, `add-bookmark-to-list`): tallennuksen aihe
+  ei muutu. Lista tunnistetaan nimestä kirjainkoosta riippumatta.
+  `add-to-playlist` luo listan, kun siihen lisätään jotain, ja ottaa joko
+  `bookmarkIds` tai `query` (samat rajaukset kuin haussa; osumat
+  vanhimmasta uusimpaan listan loppuun). Enintään 200 kerralla ja 500
+  listalla. `move-in-playlist` siirtää kohtaan `position` (1 = ensimmäinen).
 
 **HTML ja SVG eristetään.** Ne tarjoillaan lukupinon omasta osoitteesta,
 joten `/file`-vastauksessa on `Content-Security-Policy: sandbox …` ilman

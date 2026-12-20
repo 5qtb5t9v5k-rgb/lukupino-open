@@ -11,6 +11,20 @@ import { addQuote, syncQuotesFromNote } from "./quotes";
 import { KONSEPTI_TYYPIT, MAX_KONSEPTI, MAX_NIMI, MAX_YDIN, getKonsepti, putKonsepti, tarkistaKonsepti } from "./konseptit";
 import { MAX_FEEDBACK, MAX_ITEMS, QUIZ_KINDS, QUIZ_VIEWS, createQuiz, getQuiz, listQuizzes, putFeedback } from "./pistokoe";
 import { TEXT_ATTACH, guessType, htmlToText, newFileKey, putFile } from "./files";
+import {
+	MAX_KERRALLA,
+	MAX_LISTALLA,
+	MAX_NIMI as MAX_OMA_NIMI,
+	haeLista,
+	idsHaulla,
+	lisaaListalle,
+	listanRivit,
+	omatListat,
+	onVirhe,
+	poistaLista,
+	poistaListalta,
+	siirraListalla,
+} from "./omatlistat";
 import { MAX_EXCERPT, newId, type FileRef } from "./db";
 
 // Asennuksen oma osoite linkkeihin (https://<host>). Asetetaan registerToolsissa
@@ -345,6 +359,82 @@ export function registerTools(server: McpServer, env: Env, ctx: ExecutionContext
 	server.tool("remove-bookmark-from-list", "Remove a bookmark from a list.", { bookmarkId: z.string(), listName: z.string() }, async ({ bookmarkId, listName }) => {
 		const b = await db().removeFromList(bookmarkId, listName);
 		return text(b ? fmt(b) : `Not found: ${bookmarkId}`);
+	});
+
+	// Omat listat (20.12.2026): omistajan järjestetyt listat, esim. kuuntelulista.
+	// Ohuet kääreet src/omatlistat.ts:n päällä; moduulin virheet ovat suomeksi ja
+	// kulkevat sellaisinaan. Erillään aiheista (get-lists, add-bookmark-to-list).
+	const PLAYLISTS =
+		'These are the owner\'s own ordered playlists, shown in the web UI under "Omat listat" (e.g. a listening list of podcast episodes). They are separate from topic lists (get-lists, add-bookmark-to-list): adding a bookmark here does not change its topic. A playlist is identified by its name, case-insensitively.';
+	const items = (n: number) => `${n} item${n === 1 ? "" : "s"}`;
+	const listaUrl = (id: string) => `${HOST}/omalista/${id}`;
+
+	server.tool("get-playlists", `List the owner's playlists with item counts and page links, most recently changed first. ${PLAYLISTS}`, {}, async () => {
+		const ls = await omatListat(env.DB);
+		return text(ls.map((l) => `${l.nimi} — ${items(l.maara)} — ${listaUrl(l.id)}`).join("\n") || "(no playlists)");
+	});
+
+	server.tool(
+		"get-playlist",
+		`Show one playlist in order: position, title, type (podcast, video, artikkeli …) and bookmark id. ${PLAYLISTS}`,
+		{ listName: z.string().describe("Playlist name (case-insensitive)") },
+		async ({ listName }) => {
+			const lista = await haeLista(env.DB, { nimi: listName });
+			if (!lista) return text(`Not found: playlist "${listName.trim()}"`);
+			const rivit = await listanRivit(env.DB, lista.id);
+			const head = `${lista.nimi} (${items(rivit.length)}) ${listaUrl(lista.id)}`;
+			return text([head, ...rivit.map((r) => `${r.paikka}. ${r.title ?? r.url} [${r.media ?? "artikkeli"}] id:${r.id}`)].join("\n"));
+		},
+	);
+
+	server.tool(
+		"add-to-playlist",
+		`Add bookmarks to the end of a playlist. Creates the playlist if it does not exist, but only when at least one bookmark is added. Give exactly one of bookmarkIds or query. With query, every match is added from the oldest saved to the newest. Bookmarks already on the playlist are skipped; unknown ids are reported. Limits: ${MAX_KERRALLA} bookmarks per call, ${MAX_LISTALLA} per playlist. ${PLAYLISTS}`,
+		{
+			listName: z.string().describe(`Playlist name, 1–${MAX_OMA_NIMI} characters, e.g. "Kuuntelulista". Same name in any letter case is the same playlist.`),
+			bookmarkIds: z.array(z.string()).optional().describe(`Bookmark ids in the order to add them (at most ${MAX_KERRALLA}).`),
+			query: z
+				.string()
+				.optional()
+				.describe(`A search-bookmarks query with the same qualifiers, e.g. "media:podcast after:2026-01-01". Fails if it matches more than ${MAX_KERRALLA} bookmarks: narrow it or add in parts.`),
+		},
+		async ({ listName, bookmarkIds, query }) => {
+			if ((bookmarkIds === undefined) === (query === undefined)) return text("Give either bookmarkIds or query, not both.");
+			const ids = query !== undefined ? await idsHaulla(db(), query) : bookmarkIds!;
+			if (onVirhe(ids)) return text(ids.error);
+			const r = await lisaaListalle(env.DB, listName, ids);
+			if (onVirhe(r)) return text(r.error);
+			const puuttuu = r.puuttuvat.length ? `, not found: ${r.puuttuvat.join(", ")}` : "";
+			return text(`Added ${r.lisatty} to "${r.lista.nimi}" (${r.ohitettu} already there${puuttuu}). Now ${items(r.lista.maara)}: ${listaUrl(r.lista.id)}`);
+		},
+	);
+
+	server.tool(
+		"remove-from-playlist",
+		`Remove one bookmark from a playlist. The bookmark itself stays. ${PLAYLISTS}`,
+		{ listName: z.string(), bookmarkId: z.string() },
+		async ({ listName, bookmarkId }) => {
+			const r = await poistaListalta(env.DB, listName, bookmarkId);
+			if (r === null) return text(`Not found: playlist "${listName.trim()}"`);
+			return text(r ? `Removed ${bookmarkId} from "${listName.trim()}".` : `Not on the playlist: ${bookmarkId}`);
+		},
+	);
+
+	server.tool(
+		"move-in-playlist",
+		`Move a bookmark to a position on a playlist (1 = first; a position past the end moves it last). The others keep their order. ${PLAYLISTS}`,
+		{ listName: z.string(), bookmarkId: z.string(), position: z.number().int().min(1).describe("1 = first") },
+		async ({ listName, bookmarkId, position }) => {
+			const r = await siirraListalla(env.DB, listName, bookmarkId, position);
+			if (r === null) return text(`Not found: playlist "${listName.trim()}" or ${bookmarkId} is not on it`);
+			if (onVirhe(r)) return text(r.error);
+			const k = r.find((x) => x.id === bookmarkId)?.paikka ?? position;
+			return text(`Moved to position ${k} of ${r.length}.`);
+		},
+	);
+
+	server.tool("delete-playlist", `Delete a playlist. Its bookmarks stay in Lukupino. ${PLAYLISTS}`, { listName: z.string() }, async ({ listName }) => {
+		return text((await poistaLista(env.DB, listName)) ? `Deleted playlist "${listName.trim()}" (bookmarks stay).` : `Not found: playlist "${listName.trim()}"`);
 	});
 
 	// Koko litteraatti (taulu transcripts, 5.10.2026). 2 h jakso on ~140 000

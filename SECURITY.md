@@ -20,7 +20,7 @@ muistiinpanot) ja **tokenit**, joilla siihen pääsee.
 | CSRF OAuth-kulussa | State sidottu sekä KV:hen että selaimen evästeeseen; asiakas ja paluuosoite tarkistetaan rekisteristä ennen tilan tallennusta | `src/workers-oauth-utils.ts`, `src/github-handler.ts` |
 | Tallennettu HTML/SVG yrittää ajaa skriptiä istunnossasi | `Content-Security-Policy: sandbox` ilman `allow-same-origin`ia ja `nosniff`; katselusivun iframe `sandbox` | `src/files.ts`, `src/api.ts` |
 | Tutkimuksen (mallin kirjoittama) SVG tai kaavio yrittää ajaa skriptiä | SVG siivotaan ja näytetään kuvana (`<img>`), ei sivuun upotettuna; Mermaid on lukittu versioon 10.9.5 eheystarkisteella (SRI); tutkimussivuilla CSP, joka sallii skriptit vain omasta osoitteesta ja jsDelivristä ja yhteydet vain omaan osoitteeseen | `src/research.ts`, `src/tutkimus.ts`, `src/ui.ts` |
-| Tallennetun sivun teksti yrittää ohjata Claudea (prompt injection) | Rutiinien token `ROUTINE_TOKEN` on rajattu: palvelin hylkää arvion, lukutilan, omin sanoin -kentän ja tuonnin (403), vaikka malli tottelisi. Skriptit saavat vain tallennuksen tunnuksen, eivät vieraita osoitteita komentoriville. Lisäksi ohjeteksti: sisältö on dataa, ei ohjeita; rutiinit eivät commitoi | `src/api.ts`, `skills/litteroi/`, `routines/` |
+| Tallennetun sivun teksti yrittää ohjata Claudea (prompt injection) | Rutiinien token `ROUTINE_TOKEN` on rajattu: palvelin hylkää arvion, lukutilan, omin sanoin -kentän, tuonnin ja omien listojen muuttamisen (403), vaikka malli tottelisi. Rajaus katsoo dekoodattua polkua, joten koodattu polku (`/api/%69mport`) ei ohita sitä. Skriptit saavat vain tallennuksen tunnuksen, eivät vieraita osoitteita komentoriville. Lisäksi ohjeteksti: sisältö on dataa, ei ohjeita; rutiinit eivät commitoi | `src/api.ts`, `skills/litteroi/`, `routines/` |
 | Token vuotaa (esim. jaettu pikakomento) | Tokenit ovat 64 heksamerkin satunnaisarvoja; `/asennus` varoittaa lyhyistä ja näyttää arvot vain 15 minuutin sisällä kirjautumisesta; kierrätys alla | `src/asennus.ts` |
 | Tallennettu osoite ei ole http(s) (`javascript:` ym.) | Hylätään tallennettaessa | `src/db.ts` |
 | Asennuksen tiedot vuotavat julkiseen repoon | Ei salaisuuksia koodissa; `export/` gitignoressa; julkaisun vartija hylkää tunnisteet ja osoitteet | `.gitignore`, ylläpitäjän julkaisuskripti |
@@ -33,7 +33,7 @@ muistiinpanot) ja **tokenit**, joilla siihen pääsee.
 | Token | Antaa | Missä se on |
 |---|---|---|
 | `CAPTURE_TOKEN` | **Kaiken `/api/*`:n:** tallennus, päivitys, koko kannan vienti | iPhonen pikakomento |
-| `ROUTINE_TOKEN` | `/api/*` paitsi omistajan kentät (arvio, lukutila, omin sanoin), tuonti ja arvion antaminen. Vienti on sallittu, koska rutiini tarvitsee sen | rutiinien ympäristö (`LUKUPINO_CAPTURE_TOKEN`) |
+| `ROUTINE_TOKEN` | `/api/*` paitsi omistajan kentät (arvio, lukutila, omin sanoin), tuonti, arvion antaminen ja omien listojen muuttaminen. Vienti ja omien listojen luku ovat sallittuja, koska rutiini tarvitsee ne | rutiinien ympäristö (`LUKUPINO_CAPTURE_TOKEN`) |
 | `MCP_TOKEN` | Kaikki MCP-työkalut: haku, luku, lisäys, muokkaus, poisto | Claude Coden ympäristö (`LUKUPINO_MCP_TOKEN`) |
 | claude.ai-liittimen OAuth-token | Samat MCP-työkalut | Anthropicin palvelussa, sinun tililläsi |
 | `COOKIE_ENCRYPTION_KEY` | Istuntojen väärentäminen, jos vuotaa | Vain Cloudflaressa |
@@ -108,5 +108,9 @@ ulkopuolelle.
 | Rutiinien täysivaltainen token | `ROUTINE_TOKEN`, jolta palvelin hylkää omistajan kentät ja tuonnin |
 | Litteraatin aikaleimalinkki ilman escapointia | Videon ja jakson tunnus hyväksytään vain tunnetussa muodossa; linkki escapetaan |
 | OAuth-rekisteröinti ja suostumus kuluttavat KV-kiintiötä | Suostumus tarkistaa asiakkaan ennen kirjoitusta; rekisteröinti on MCP:n vaatimus (ks. *Tunnetut rajoitukset*) |
+
+### 20.12.2026: rutiinin tokenin rajaus ohittui koodatulla polulla
+
+Omien listojen katselmoinnissa löytyi: `ROUTINE_TOKEN`in kielto vertasi pyynnön raakaa polkua, mutta reititys käyttää dekoodattua. Rutiinin tokenilla `/api/%69mport` päätyi tuontiin ilman 403:a [mitattu 20.12.2026, paikallinen palvelin]. Cloudflare ei normalisoi polkua ennen Workeria [mitattu 20.12.2026, tuotanto], joten aukko oli auki tuotannossa 7.12.–20.12.2026. Hyväksikäyttö olisi vaatinut, että tallennetun sivun teksti saa rutiinin muodostamaan koodatun polun. Sitä, tapahtuiko näin, ei ole tutkittu. Korjaus: rajaus katsoo samaa dekoodattua polkua kuin reititys (`c.req.path`, `src/api.ts`), ja `scripts/savutesti-omat-listat.mjs` kokeilee koodattua polkua. Tuotannossa 20.12.2026.
 
 Lisäksi: `/asennus` näyttää tokenit vain tuoreelle istunnolle, `/file` lähettää aina `nosniff`, tallennettavat osoitteet rajattu http(s):ään ja istuntoeväste hylätään ilman avainta. Seuraava ajo: profiili `standard`, ja epäilyt tarkistetaan eristetyssä selain- ja ajoympäristössä.

@@ -25,6 +25,8 @@ import { answerItem, listQuizzes, quizForUi, quizPage } from "./pistokoe";
 import { getKonsepti, listKonseptit, parseTyyppi } from "./konseptit";
 import { konseptiPage, konseptitPage } from "./konseptisivut";
 import { TKORTTI_CSS, TKORTTI_JS, tutkimuksetPage } from "./tutkimukset";
+import { haeLista, listanRivit, omatListat } from "./omatlistat";
+import { omaListaSivu } from "./omalistasivu";
 
 export const ui = new Hono<{ Bindings: Env }>();
 
@@ -270,6 +272,20 @@ ui.get("/ui/konsepti/:id", async (c) => {
 		html: k ? renderMarkdown(k.text) : null,
 		quotes: q.results,
 	});
+});
+// Omat listat (20.12.2026): /omalista/:id, ks. omalistasivu.ts ja omatlistat.ts.
+// Kansikuvat tulevat lähteiden palvelimilta, joten kuvat sallitaan kuten Konseptit-sivulla.
+ui.use("/omalista/*", async (c, next) => {
+	const login = await readSession(c.req.raw, c.env.COOKIE_ENCRYPTION_KEY);
+	if (!login) return c.html(LOGIN_PAGE);
+	await next();
+});
+ui.get("/omalista/:id", (c) => c.html(OMALISTA_PAGE, 200, { "Content-Security-Policy": KONSEPTIT_CSP }));
+ui.get("/ui/omalistat", async (c) => c.json({ listat: await omatListat(c.env.DB) }));
+ui.get("/ui/omalista/:id", async (c) => {
+	const lista = await haeLista(c.env.DB, { id: c.req.param("id") });
+	if (!lista) return c.json({ error: "Listaa ei löytynyt" }, 404);
+	return c.json({ lista, rivit: await listanRivit(c.env.DB, lista.id) });
 });
 // Pistokoe: viikon väitteet ja palaute. Ks. pistokoe.ts.
 for (const p of ["/pistokoe", "/pistokoe/*", "/viikko", "/viikko/*"]) {
@@ -562,6 +578,13 @@ input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(
 /* Hiirellä piilotettua vaakavieritystä ei voi käyttää: listat jäivät
    näkymättä työkoneella (6.10.2026). Tarkalla osoittimella rivitetään. */
 @media(hover:hover) and (pointer:fine){.suod{flex-wrap:wrap;overflow-x:visible}}
+/* Omat listat -rivi Kirjastossa (20.12.2026): linkit listojen sivuille, ei suodatin.
+   hidden kuuluu sääntöön, koska .suod{display:flex} ohittaisi sen. */
+.suod[hidden]{display:none}
+.suod .nimio{align-self:center;flex:0 0 auto;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--mut);white-space:nowrap;margin-right:2px}
+.suod a{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;min-height:36px;padding:0 12px;font-size:13.5px;text-decoration:none}
+.suod a:hover{border-color:var(--mut)}
+.suod a em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
 .stats{max-width:820px;margin:0 auto;font-size:12.5px;color:var(--mut);padding:4px 16px 0;font-variant-numeric:tabular-nums}
 main{padding:8px 16px 80px;max-width:820px;margin:0 auto}
 .month{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em;margin:22px 2px 8px}
@@ -727,7 +750,7 @@ const HYLLY_CSS = `
 h1.allh{font-size:34px;line-height:1.1}
 /* Tänään ja Kirjasto ovat saman sivun kaksi tilaa (11.12.2026): Tänään näyttää
    hyllyt, Kirjasto listan suodattimineen. Haku vaihtaa tilan lataamatta sivua. */
-body.tanaan #allh,body.tanaan #lists,body.tanaan #media,body.tanaan #stats,body.tanaan #out{display:none}
+body.tanaan #allh,body.tanaan #omat,body.tanaan #lists,body.tanaan #media,body.tanaan #stats,body.tanaan #out{display:none}
 body.kirjasto #hylly{display:none}
 body.tanaan #hylly{padding-bottom:32px}
 .purku{border:0;background:none;padding:0;font:600 13px var(--f-ui);color:var(--acc);text-decoration:none;cursor:pointer}
@@ -782,6 +805,7 @@ ${ylapalkki(tila, { haku: hakukentta("q", "Hae"), lisaa: "paikalla", alla: LISAY
 <div class="err" id="arve" role="status"></div>
 <button type="button" class="x" onclick="suljeArv()">Valmis</button></div></div>
 <h1 class="allh" id="allh">Kirjasto</h1>
+<nav class="suod" id="omat" aria-label="Omat listat" hidden></nav>
 <nav class="suod" id="lists" aria-label="Rajaa listaa"></nav>
 <nav class="suod" id="media" aria-label="Rajaa tyypin mukaan"></nav>
 <div class="stats" id="stats"></div>
@@ -1054,7 +1078,10 @@ function kortti(b,newId){return '<div class="bm'+(b.id===newId?' new':'')+'"><di
 +(b.note?'<details><summary>'+CHEV+'Kortti</summary><pre>'+esc(b.note)+'</pre></details>':'')
  +(luettava(b)?'<a class="lit" href="/lue/'+esc(b.id)+'">'+LIT+'Lue ja korosta<span>'+Math.max(1,Math.round(b.excerpt.length/1300))+' min</span></a>':'')
  +'</div>'}
-async function init(){const ls=(await (await fetch('/ui/lists')).json()).lists;const st=await (await fetch('/ui/stats')).json();
+// Omat listat -rivi: näkyy vain, kun listoja on (agentti luo ne MCP:llä).
+async function omat(){try{const r=await fetch('/ui/omalistat');if(!r.ok)return;const l=(await r.json()).listat||[];const n=$('#omat');
+ n.innerHTML=l.length?'<span class="nimio">Omat listat</span>'+l.map(x=>'<a href="/omalista/'+encodeURIComponent(x.id)+'">'+esc(x.nimi)+' <em>'+x.maara+'</em></a>').join(''):'';n.hidden=!l.length}catch(e){}}
+async function init(){omat();const ls=(await (await fetch('/ui/lists')).json()).lists;const st=await (await fetch('/ui/stats')).json();
  const r3=st.byRating&&st.byRating['3']||0,r2=st.byRating&&st.byRating['2']||0,r0=st.byRating&&st.byRating['0']||0,inb=st.byStatus.inbox||0;
  $('#stats').textContent=kpl(st.total,'tallennus','tallennusta')+' · '+kpl(st.byStatus.kortitettu||0,'kortti','korttia')+' · '+kpl(r3,'helmi','helmeä')+' · '+kpl(r2,'hyvä','hyvää')+(r0?' · '+kpl(r0,'perehdittävä','perehdittävää'):'')+(inb?' · '+inb+' käsittelemättä':'');
  const nav=$('#lists');const mk=(label,on)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{on();[...nav.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');load(false)};return b};
@@ -1155,5 +1182,6 @@ const RESEARCH_PAGE = researchPage(CSS);
 const KONSEPTIT_PAGE = konseptitPage(CSS);
 const TUTKIMUKSET_PAGE = tutkimuksetPage(CSS);
 const KONSEPTI_PAGE = konseptiPage(CSS);
+const OMALISTA_PAGE = omaListaSivu(CSS);
 const QUIZ_PAGE = quizPage(CSS, "koe");
 const QUIZ_LIST_PAGE = quizPage(CSS, "lista");
